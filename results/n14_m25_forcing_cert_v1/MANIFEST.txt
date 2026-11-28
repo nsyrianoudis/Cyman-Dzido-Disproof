@@ -1,0 +1,103 @@
+format=forcing_cert v1 (meta-work/CERT_FORMAT.md)
+n=14 m=25 shards=6 started=Fri Nov 27 22:11:47 EST 2026
+geng_cmd=/workspace/open-problems/cyman-dzido/tools/nauty2_8_9/geng -C -d3 14 25:25 i/6
+forcing_cert_cmd=/workspace/open-problems/cyman-dzido/meta-work/forcing_cert -u nocert.g6   (no -3, no -d)
+sha256_geng_bin=11db13e8400781e38da85e0ee400ace3e35f52887b9b860eebdbbecfb9bcd9c9
+sha256_geng_c=6dda2361ade7714fe92ae94295f3376a50fe4c2f772840a075c54df65fba2287
+sha256_forcing_cert_bin=7d24953ad9636d2cf36e2c5c0a4d1f19b5b4e2c165826d2dc01cc3ee20a44fae
+sha256_forcing_cert_c=47b825abba162947b9a06db9dd389df9476b34819e49eea03dd398b4e71cbd0e
+sha256_verify_cert_py=b2990db850244b96726e147beadf2248df5cbddf2263d6978e5bbe8f80e5244f
+sha256_run_forcing_cert_sh=79887cabf8423ec60dd5b67125c0edd4da3af843505820493a992f71d88e31b0
+host=grok-bot-vm-410447952 gcc=gcc (Debian 14.2.0-19) 14.2.0
+wall_s=607 finished=Fri Nov 27 22:21:54 EST 2026
+total_geng_count=382262162
+--- shard 0
+shard=0/6
+status=OK
+pipestatus=0 0 0 0 sha256sum_status=0
+geng_count=66378007
+geng_Z_line=>Z 66378007 graphs generated in 64.47 sec
+geng_graph6_sha256=4206810de37969cfc9c670f892662ce07ffab0e0e1575557a4a04b57ac226a8b
+cert_lines=66378007
+cert_sha256=e0c3d767d6f173f45626c46541983352d7138c28f7c411366defd75d1569a73a
+cert_bytes=897320212
+nocert_lines=0
+nocert_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+forcing_stderr=forcing_cert: read 66378007, certificates 66378007, no-certificate 0 
+wall_s=590
+finished=Fri Nov 27 22:21:37 EST 2026
+--- shard 1
+shard=1/6
+status=OK
+pipestatus=0 0 0 0 sha256sum_status=0
+geng_count=65234226
+geng_Z_line=>Z 65234226 graphs generated in 62.09 sec
+geng_graph6_sha256=745823c01aebf763ff631eb241517345a9c126a615b8df4554c444fbde916dea
+cert_lines=65234226
+cert_sha256=b2031c08d72391b5900512e1592a59247f1348741ffc2b5f4a0ee06632a4d083
+cert_bytes=886814509
+nocert_lines=0
+nocert_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+forcing_stderr=forcing_cert: read 65234226, certificates 65234226, no-certificate 0 
+wall_s=586
+finished=Fri Nov 27 22:21:33 EST 2026
+--- shard 2
+shard=2/6
+status=OK
+pipestatus=0 0 0 0 sha256sum_status=0
+geng_count=64828397
+geng_Z_line=>Z 64828397 graphs generated in 55.04 sec
+geng_graph6_sha256=96f48378b56bf56b27fe2abe83e852a58971eda7dad0622bb83c53c433a79494
+cert_lines=64828397
+cert_sha256=1744b4b097d775b96a328f15f8cc83a9f4f0975f9a011203ae194f187f09f952
+cert_bytes=876641393
+nocert_lines=0
+nocert_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+forcing_stderr=forcing_cert: read 64828397, certificates 64828397, no-certificate 0 
+wall_s=570
+finished=Fri Nov 27 22:21:17 EST 2026
+--- shard 3
+shard=3/6
+status=OK
+pipestatus=0 0 0 0 sha256sum_status=0
+geng_count=69282754
+geng_Z_line=>Z 69282754 graphs generated in 65.77 sec
+geng_graph6_sha256=28f6d73cb1aa4d3f515eff637215b1ba45d27489d480c6049b05c6b8921d72c4
+cert_lines=69282754
+cert_sha256=4abef7f59634363a94ea2589f8f224bb09be0de2bdd09c8947a9365fec6ccf62
+cert_bytes=951065626
+nocert_lines=0
+nocert_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+forcing_stderr=forcing_cert: read 69282754, certificates 69282754, no-certificate 0 
+wall_s=607
+finished=Fri Nov 27 22:21:54 EST 2026
+--- shard 4
+shard=4/6
+status=OK
+pipestatus=0 0 0 0 sha256sum_status=0
+geng_count=50542730
+geng_Z_line=>Z 50542730 graphs generated in 51.60 sec
+geng_graph6_sha256=1dd888c1b1c25ff2c6c418c0ba1a4f87b78538b76271e37ca9d37700d62561b8
+cert_lines=50542730
+cert_sha256=2572fb2467a684cd2080f9e03fc9b6d57817715808e41fc04b9ed3f62c855a5c
+cert_bytes=699605402
+nocert_lines=0
+nocert_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+forcing_stderr=forcing_cert: read 50542730, certificates 50542730, no-certificate 0 
+wall_s=472
+finished=Fri Nov 27 22:19:39 EST 2026
+--- shard 5
+shard=5/6
+status=OK
+pipestatus=0 0 0 0 sha256sum_status=0
+geng_count=65996048
+geng_Z_line=>Z 65996048 graphs generated in 62.85 sec
+geng_graph6_sha256=c83187ff281ff65270ffaf96a94f64573beeed08635b98532bc9f231aa4b2db2
+cert_lines=65996048
+cert_sha256=8b8fa39562ea105850d447d24469e7c6196b7932c2412789f1e21c6308e0e226
+cert_bytes=892814690
+nocert_lines=0
+nocert_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+forcing_stderr=forcing_cert: read 65996048, certificates 65996048, no-certificate 0 
+wall_s=597
+finished=Fri Nov 27 22:21:44 EST 2026

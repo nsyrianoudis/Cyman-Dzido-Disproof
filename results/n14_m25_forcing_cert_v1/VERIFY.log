@@ -1,0 +1,20 @@
+verify_cert: geng -C -d3 14 25:25 0/6 count 66378007 sha256 4206810de37969cfc9c670f892662ce07ffab0e0e1575557a4a04b57ac226a8b
+verify_cert: OK certificates 66378007 failures 0 graph6_sha256 4206810de37969cfc9c670f892662ce07ffab0e0e1575557a4a04b57ac226a8b
+shard 0/6: OK certificates 66378007
+verify_cert: geng -C -d3 14 25:25 1/6 count 65234226 sha256 745823c01aebf763ff631eb241517345a9c126a615b8df4554c444fbde916dea
+verify_cert: OK certificates 65234226 failures 0 graph6_sha256 745823c01aebf763ff631eb241517345a9c126a615b8df4554c444fbde916dea
+shard 1/6: OK certificates 65234226
+verify_cert: geng -C -d3 14 25:25 2/6 count 64828397 sha256 96f48378b56bf56b27fe2abe83e852a58971eda7dad0622bb83c53c433a79494
+verify_cert: OK certificates 64828397 failures 0 graph6_sha256 96f48378b56bf56b27fe2abe83e852a58971eda7dad0622bb83c53c433a79494
+shard 2/6: OK certificates 64828397
+verify_cert: geng -C -d3 14 25:25 3/6 count 69282754 sha256 28f6d73cb1aa4d3f515eff637215b1ba45d27489d480c6049b05c6b8921d72c4
+verify_cert: OK certificates 69282754 failures 0 graph6_sha256 28f6d73cb1aa4d3f515eff637215b1ba45d27489d480c6049b05c6b8921d72c4
+shard 3/6: OK certificates 69282754
+verify_cert: geng -C -d3 14 25:25 4/6 count 50542730 sha256 1dd888c1b1c25ff2c6c418c0ba1a4f87b78538b76271e37ca9d37700d62561b8
+verify_cert: OK certificates 50542730 failures 0 graph6_sha256 1dd888c1b1c25ff2c6c418c0ba1a4f87b78538b76271e37ca9d37700d62561b8
+shard 4/6: OK certificates 50542730
+verify_cert: geng -C -d3 14 25:25 5/6 count 65996048 sha256 c83187ff281ff65270ffaf96a94f64573beeed08635b98532bc9f231aa4b2db2
+verify_cert: OK certificates 65996048 failures 0 graph6_sha256 c83187ff281ff65270ffaf96a94f64573beeed08635b98532bc9f231aa4b2db2
+shard 5/6: OK certificates 65996048
+verify_cert run-dir: OK shards 6 total 382262162 expected 382262162
+exit=0

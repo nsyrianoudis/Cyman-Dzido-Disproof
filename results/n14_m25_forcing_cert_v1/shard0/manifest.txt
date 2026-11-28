@@ -1,0 +1,14 @@
+shard=0/6
+status=OK
+pipestatus=0 0 0 0 sha256sum_status=0
+geng_count=66378007
+geng_Z_line=>Z 66378007 graphs generated in 64.47 sec
+geng_graph6_sha256=4206810de37969cfc9c670f892662ce07ffab0e0e1575557a4a04b57ac226a8b
+cert_lines=66378007
+cert_sha256=e0c3d767d6f173f45626c46541983352d7138c28f7c411366defd75d1569a73a
+cert_bytes=897320212
+nocert_lines=0
+nocert_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+forcing_stderr=forcing_cert: read 66378007, certificates 66378007, no-certificate 0 
+wall_s=590
+finished=Fri Nov 27 22:21:37 EST 2026

@@ -16,3 +16,11 @@ All generator commands use nauty 2.8.9 `geng` with minimum degree 3. The flag `-
 2-connected, so the two flags yield the same MRH set; only the number of candidates differs.
 
 Reproduction commands are in the top-level README.
+
+## Certified n=14, m=25 run
+
+The directory [`n14_m25_forcing_cert_v1/`](n14_m25_forcing_cert_v1/) contains the manifest,
+replay log (`VERIFY.log`, exit 0, 0 failures), checksums and pinned verifier/generator
+sources for the certified a(14)=26 forcing run (382,262,162 per-graph certificates in six
+shards). The certificate archives themselves (~4.9 GB) are omitted; see that directory's
+README for how to regenerate them and how to replay the check.

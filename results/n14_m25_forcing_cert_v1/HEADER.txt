@@ -1,0 +1,11 @@
+format=forcing_cert v1 (meta-work/CERT_FORMAT.md)
+n=14 m=25 shards=6 started=Fri Nov 27 22:11:47 EST 2026
+geng_cmd=/workspace/open-problems/cyman-dzido/tools/nauty2_8_9/geng -C -d3 14 25:25 i/6
+forcing_cert_cmd=/workspace/open-problems/cyman-dzido/meta-work/forcing_cert -u nocert.g6   (no -3, no -d)
+sha256_geng_bin=11db13e8400781e38da85e0ee400ace3e35f52887b9b860eebdbbecfb9bcd9c9
+sha256_geng_c=6dda2361ade7714fe92ae94295f3376a50fe4c2f772840a075c54df65fba2287
+sha256_forcing_cert_bin=7d24953ad9636d2cf36e2c5c0a4d1f19b5b4e2c165826d2dc01cc3ee20a44fae
+sha256_forcing_cert_c=47b825abba162947b9a06db9dd389df9476b34819e49eea03dd398b4e71cbd0e
+sha256_verify_cert_py=b2990db850244b96726e147beadf2248df5cbddf2263d6978e5bbe8f80e5244f
+sha256_run_forcing_cert_sh=79887cabf8423ec60dd5b67125c0edd4da3af843505820493a992f71d88e31b0
+host=grok-bot-vm-410447952 gcc=gcc (Debian 14.2.0-19) 14.2.0
