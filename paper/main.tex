@@ -13,10 +13,6 @@
 \usepackage{url}
 \emergencystretch=3em
 
-% ---------------------------------------------------------------------------
-% Placeholders that must be resolved before submission.
-\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
-% ---------------------------------------------------------------------------
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -66,8 +62,9 @@ $\rs(P_3,C_n)\le 2n-3$ for every $n\ge 17$, so the conjecture is false. The cons
 any matching, around a cycle. A sparsest such gadget on $12$ vertices gives
 $\rs(P_3,C_n)\le \tfrac{20}{11}n+1$ for all $n\ge 50$, while a local structural argument gives
 $\rs(P_3,C_n)\ge\lceil 5n/3\rceil$ for all $n\ge 7$. We also prove $\rs(P_3,C_n)\le 2n-2$ for all odd
-$n\ge 13$, determine $\rs(P_3,C_{13})=24$ by exhaustive computer search, and confirm the values for
-$n=10,11,12$ with formally checked SAT certificates. The upper bound $\rs(P_3,C_n)\le 2n-3$ for all $n\ge 17$,
+$n\ge 13$, establish $\rs(P_3,C_n)=2n-2$ for $n=13,14,15$ computationally by independent exhaustive
+searches, and confirm the values for $n=10,11,12$ with SAT proofs checked by drat-trim and the verified checker
+cake\_lpr. The upper bound $\rs(P_3,C_n)\le 2n-3$ for all $n\ge 17$,
 the equivalence between the colouring condition and the matching condition, and the lower bound
 $\lceil 5n/3\rceil$ are formalized in Lean~4 with Mathlib.
 \end{abstract}
@@ -125,7 +122,8 @@ Consequently $\tfrac53\le\liminf_{n\to\infty} a(n)/n\le\limsup_{n\to\infty} a(n)
 \end{theorem}
 
 On the computational side, we prove $a(n)\le 2n-2$ for every odd $n\ge 13$ (Corollary~\ref{cor:2n-2}),
-which was open for odd $n$, and we show $a(13)=24$ by an exhaustive search. Table~\ref{tab:values} in
+which was open for odd $n$. We establish $a(13)=24$, $a(14)=26$ and $a(15)=28$ computationally, each by
+independent exhaustive searches, so Conjecture~\ref{conj:CD} holds for $10\le n\le 15$. Table~\ref{tab:values} in
 Section~\ref{sec:values} collects the values and bounds for $10\le n\le 17$.
 
 \subsection*{Method}
@@ -690,23 +688,25 @@ at least $3$ (L1) that are connected (or $2$-connected, by (L2)).
 \toprule
 $n$ & $a(n)$ & $2n-2$ & lower bound method / status \\
 \midrule
-10 & 18 & 18 & SAT, UNSAT at $m=17$ certified by DRAT (drat-trim) and LRAT (cake\_lpr) \\
-11 & 20 & 20 & SAT, UNSAT at $m=19$ certified by DRAT and LRAT \\
-12 & 22 & 22 & SAT, UNSAT at $m=21$ certified by DRAT and LRAT \\
-13 & 24 & 24 & exhaustive over $17{,}362{,}214$ graphs, two programs, independent re-run; no per-graph certificates \\
-14 & 26$^{\dagger}$ & 26 & \TODO{pending certificate} exhaustive over $382{,}262{,}162$ graphs, two methods \\
-15 & 28$^{\dagger}$ & 28 & \TODO{pending certificate} exhaustive over $9{,}346{,}574{,}203$ graphs, second method running \\
+10 & 18 & 18 & SAT, UNSAT at $m=17$; DRAT proof checked by drat-trim, LRAT by cake\_lpr \\
+11 & 20 & 20 & SAT, UNSAT at $m=19$; DRAT and LRAT proofs checked \\
+12 & 22 & 22 & SAT, UNSAT at $m=21$; DRAT and LRAT proofs checked \\
+13 & 24 & 24 & two independent exhaustive searches over $17{,}362{,}214$ graphs, re-run in full by the reviewer \\
+14 & 26 & 26 & three independent exhaustive searches (two algorithm families) over $382{,}262{,}162$ graphs \\
+15 & 28 & 28 & two independent exhaustive searches (two algorithm families) over $9{,}346{,}574{,}203$ graphs \\
 16 & $[27,30]$ & 30 & Corollary~\ref{cor:53}; upper bound $\Cyc(A^{+2},A)$ \\
 17 & $[29,31]$ & 32 & Corollary~\ref{cor:53}; upper bound $\Cyc(G_{12},A)$ \\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\raggedright\footnotesize $^{\dagger}$Provisional: lower bound not yet signed off; see the text.
+\raggedright\footnotesize The values for $n=13,14,15$ are computationally established; the production runs
+do not produce per-graph certificates (see the text).
 \end{table}
 
 \subsection*{$n=10,11,12$}
-These values were computed in~\cite{CymanDzido2020}. We confirm them with certified SAT proofs. The CNF has a
+These values were computed in~\cite{CymanDzido2020}. We confirm them with SAT proofs that were checked by
+proof checkers. The CNF has a
 variable for each edge of $K_n$ and encodes:
 (C) the cycle $0\,1\cdots(n-1)\,0$ is present, which loses no generality because MRH graphs are Hamiltonian;
 (D) a lexicographic leader constraint for the dihedral group of that cycle;
@@ -736,22 +736,43 @@ graph among them. An independent re-run of both deciders, with a different parti
 reported the same total, $0$ MRH graphs, and identical aggregate search statistics. On the $2$-connected class
 (\texttt{geng -C -d3}, $17{,}234{,}985$ graphs), two further methods also found no MRH graph. Hence $a(13)=24$.
 This is a computational result: the runs do not produce per-graph certificates, and the evidence is the agreement
-of independent complete runs. \TODO{A SAT/CEGAR run for $n=13$, $m=23$ has returned UNSAT; DRAT/LRAT
-certification was in progress at the time of writing. Add it here if it completes and is reviewed.}
+of independent complete runs, so we describe $a(13)=24$ as computationally established by two independent
+exhaustive searches. A separate SAT search with the encoding above (the $2$-factor variant) also returned UNSAT
+for $n=13$, $m=23$; its DRAT/LRAT proof had not been checked at the time of writing, and we do not rely on it.
 
-\subsection*{$n=14$ and $n=15$ (provisional)}
-\TODO{pending certificate: $a(14)=26$.} The upper bound $26$ is $\Cyc(A^{+1},A)$. For the lower bound,
-\texttt{geng -C -d3 14 25:25} generates $382{,}262{,}162$ graphs. Two methods found no MRH graph: a
-unit-propagation forcing test, which found for every graph a matching whose deletion leads to a contradiction,
-and a decider with a certificate prefilter that falls through to a full exact search. Both are sound. However,
-neither run wrote out its certificates, and the enumeration has not been independently re-run. A
-certificate-logging re-run with an independent verifier is planned before this value is claimed.
+\subsection*{$n=14$ and $n=15$}
+The upper bounds are $\Cyc(A^{+1},A)$ for $n=14$, with $26$ edges (a witness is \verb|MFz_[EA????J?]?]?|), and
+$\Cyc(A^{+1},B)$ for $n=15$, with $28$ edges (a witness is \verb|N]KoWWROA????F_FOB_|). Both witnesses are MRH
+under every decider listed in Section~\ref{sec:comp}, and every single-edge deletion of either one fails.
 
-\TODO{pending certificate: $a(15)=28$.} The upper bound $28$ is $\Cyc(A^{+1},B)$; a witness is
-\verb|N]KoWWROA????F_FOB_|. For the lower bound, \texttt{geng -C -d3 15 27:27} generates
-$9{,}346{,}574{,}203$ graphs, and the forcing test finds a certificate for each. An independent second exhaustive
-method was still running at the time of writing. The value will be claimed only once that run finishes with the
-same total and no MRH graph.
+For the lower bounds, all runs enumerate the $2$-connected graphs with minimum degree at least $3$ and $2n-3$
+edges, generated by \texttt{geng -C -d3} (nauty~2.8.9). No prefilter based on Lemma~\ref{lem:lemmaA} was used.
+\begin{itemize}
+  \item $n=15$, $m=27$. (i) The decider arrow1 with its certificate prefilter (\texttt{-c}), run in $4$ parts,
+  read $9{,}346{,}574{,}203$ graphs and found no MRH graph. The prefilter left $259{,}555{,}709$ graphs (about
+  $2.8\%$) undecided; these went through the full Hamiltonian-cycle enumeration and hitting-matching search.
+  (ii) Independently, the forcing test, run in $6$ shards, read the same $9{,}346{,}574{,}203$ graphs and found a
+  forcing contradiction for every one of them. The two runs use different partitions of the generator output and
+  agree on the total.
+  \item $n=14$, $m=25$. Three implementations agree on $382{,}262{,}162$ graphs, with no MRH graph. They are
+  arrow1 with \texttt{-c} ($4$ parts), the forcing test ($6$ shards, a forcing contradiction for every graph),
+  and an independently written lazy hitting-set decider ($256$ slices). In the last run, $4{,}688{,}809$ graphs
+  are not Hamiltonian and the other $377{,}573{,}353$ are each rejected by an explicit matching.
+\end{itemize}
+The forcing test does not enumerate Hamiltonian cycles, so it belongs to a different algorithm family from arrow1.
+The hitting-set decider is a third implementation in the same family as arrow1. By Lemma~\ref{lem:mono}, it
+follows that $a(14)=26$ and $a(15)=28$. Like $a(13)$, both values are computationally established by independent
+exhaustive searches: three for $n=14$ and two for $n=15$.
+
+\emph{Caveats.} All runs share the generator \texttt{geng} and the graph6 format, so an omission in
+\texttt{geng} would affect all of them. The different partitions ($4$, $6$ and $256$ parts for $n=14$; $4$ and
+$6$ for $n=15$) agree on the totals. The production runs record only counts and empty survivor files and produce
+no per-graph certificates. Unlike $n=13$, the reviewer did not re-run the full enumerations for $n=14$ and $15$.
+That review checked the logs, parameters, binaries and arithmetic, and ran spot checks on generator slices with
+independently compiled binaries and an additional Held--Karp checker; all agreed. For $n=14$, a run that logs a
+forcing certificate for every graph has been generated (six shards, one certificate per generated graph, no graph
+without one). Its independent replay was still in progress at the time of writing, so we do not describe
+$a(14)$ as certified.
 
 \subsection*{$n=16$ and $n=17$}
 Only $27\le a(16)\le 30$ and $29\le a(17)\le 31$ are known. Determining them exactly is left open
@@ -840,6 +861,8 @@ suffices by Lemma~\ref{lem:mono}.
   \item \textbf{arrow2} enumerates all maximal matchings $M$ and tests $F-M$ for Hamiltonicity by backtracking.
   \item \textbf{verify\_mrh} is an independent lazy hitting-set branching search with memoization and no
   prefilters.
+  \item \textbf{mrh} is a further, independently written lazy hitting-set decider. It grows a list of
+  Hamiltonian cycles of $F$ by backtracking and searches for a matching that meets all of them.
   \item \textbf{Forcing} enumerates maximal matchings and runs unit propagation on $F-M$ (degree $<2$, forced edges
   at degree-$2$ vertices, more than two forced edges at a vertex, deletion of edges at saturated vertices, short
   forced cycles). A contradiction proves that $F$ is not MRH. The test is sound but is not a decision procedure.
@@ -874,7 +897,7 @@ proofs checked by drat-trim and cake\_lpr. SHA-256 hashes of every CNF and proof
 \subsection*{Data and code}
 All programs, generator commands, graph6 files of every witness (including the $n=24$ graph of
 Table~\ref{tab:witness}), logs, SAT encodings with proof hashes, and the Lean development will be available at
-\TODO{repository URL TBD}.
+\url{https://github.com/nsyrianoudis/Cyman-Dzido-Disproof}.
 
 % ===========================================================================
 \section{Open problems}\label{sec:open}
