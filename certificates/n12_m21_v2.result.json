@@ -1,0 +1,1 @@
+{"n": 12, "m": 21, "enc": "v2", "result": "UNSAT", "iterations": 16, "nMs": 456, "cuts": 2198, "vars": 138528, "clauses": 351502, "time_s": 388.88}

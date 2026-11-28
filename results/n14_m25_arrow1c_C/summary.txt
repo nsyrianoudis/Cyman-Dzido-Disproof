@@ -1,0 +1,7 @@
+finished Fri Nov 27 19:29:03 EST 2026
+arrow1: read 82760043, filtered 0, noHC 981, ARROW 0, maxcycles 156, nodes 11999447, certified 80077922
+arrow1: read 97303074, filtered 0, noHC 1106, ARROW 0, maxcycles 128, nodes 9725625, certified 95034281
+arrow1: read 102159204, filtered 0, noHC 1944, ARROW 0, maxcycles 144, nodes 10551991, certified 99711217
+arrow1: read 100039841, filtered 0, noHC 1254, ARROW 0, maxcycles 156, nodes 14842278, certified 96726551
+TOTAL read 382262162 ARROW 0
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  results/n14_m25_arrow1c_C/arrow.g6

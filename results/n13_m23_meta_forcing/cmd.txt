@@ -1,0 +1,1 @@
+for i in 0..5: geng -qC -d3 13 23:23 $i/6 | forcing

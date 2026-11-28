@@ -1,0 +1,1 @@
+for i in 0..6: geng -qC -d3 13 23:23 $i/7 | tee >(arrow1 > a1_$i.g6 2> a1_$i.err) | arrow2 > a2_$i.g6 2> a2_$i.err

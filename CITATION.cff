@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, data, or the associated paper, please cite it as below."
+title: "The Cyman–Dzido conjecture on restricted size Ramsey numbers for P3 versus cycles is false"
+type: software
+authors:
+  - family-names: Syrianoudis
+    given-names: Nicholas
+    email: nsyrianoudis@gmail.com
+    affiliation: Independent researcher
+license: "MIT AND CC-BY-4.0"
+version: "0.1.0"
+date-released: "2026-11-27"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.XXXXXXX"
+    description: "Placeholder DOI; replace when the archive is deposited on Zenodo."
+preferred-citation:
+  type: article
+  title: "The Cyman–Dzido conjecture on restricted size Ramsey numbers for P3 versus cycles is false"
+  authors:
+    - family-names: Syrianoudis
+      given-names: Nicholas
+      email: nsyrianoudis@gmail.com
+  year: 2026
+  notes: "Preprint. A DOI will be added when the arXiv and Zenodo records are available."

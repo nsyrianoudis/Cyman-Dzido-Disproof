@@ -1,0 +1,909 @@
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\emergencystretch=3em
+
+% ---------------------------------------------------------------------------
+% Placeholders that must be resolved before submission.
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+% ---------------------------------------------------------------------------
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\rs}{r^{*}}
+\newcommand{\arrows}{\rightarrow}
+\newcommand{\MRH}{\mathrm{MRH}}
+\newcommand{\Cyc}{\mathcal{C}}
+\DeclareMathOperator{\defi}{def}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  escapeinside={(*}{*)},
+}
+
+\title[Restricted size Ramsey numbers for $P_3$ versus cycles]{The Cyman--Dzido conjecture on restricted size Ramsey numbers for $P_3$ versus cycles is false}
+
+\author{Nicholas Syrianoudis}
+\address{Independent researcher}
+\email{nsyrianoudis@gmail.com}
+
+\subjclass[2020]{05C55, 05C45, 05C35}
+\keywords{restricted size Ramsey number, Hamiltonian cycle, matching, path, cycle, formal verification}
+
+\date{\today}
+
+\begin{document}
+
+\begin{abstract}
+For $n\ge 4$, the restricted size Ramsey number $\rs(P_3,C_n)$ is the minimum number of edges of an
+$n$-vertex graph $F$ such that every red/blue colouring of $E(F)$ contains a red path on three vertices or
+a blue $n$-cycle. Cyman and Dzido conjectured that $\rs(P_3,C_n)=2n-2$ for all $n\ge 10$. We show that
+$\rs(P_3,C_n)\le 2n-3$ for every $n\ge 17$, so the conjecture is false. The constructions glue small
+\emph{robust gadgets}, graphs that keep a Hamiltonian path between two fixed terminals after the deletion of
+any matching, around a cycle. A sparsest such gadget on $12$ vertices gives
+$\rs(P_3,C_n)\le \tfrac{20}{11}n+1$ for all $n\ge 50$, while a local structural argument gives
+$\rs(P_3,C_n)\ge\lceil 5n/3\rceil$ for all $n\ge 7$. We also prove $\rs(P_3,C_n)\le 2n-2$ for all odd
+$n\ge 13$, determine $\rs(P_3,C_{13})=24$ by exhaustive computer search, and confirm the values for
+$n=10,11,12$ with formally checked SAT certificates. The upper bound $\rs(P_3,C_n)\le 2n-3$ for all $n\ge 17$,
+the equivalence between the colouring condition and the matching condition, and the lower bound
+$\lceil 5n/3\rceil$ are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\maketitle
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+
+For graphs $G$ and $H$, we write $F\arrows(G,H)$ if every colouring of the edges of $F$ with red and blue
+contains a red copy of $G$ or a blue copy of $H$. The Ramsey number $r(G,H)$ is the least number of vertices
+of such a graph $F$, and the size Ramsey number of Erd\H{o}s, Faudree, Rousseau and Schelp~\cite{EFRS1978} is
+the least number of edges. The \emph{restricted size Ramsey number} $\rs(G,H)$ combines the two: it is the
+least number of edges of a graph $F$ on exactly $r(G,H)$ vertices with $F\arrows(G,H)$; see the survey of
+Faudree and Schelp~\cite{FaudreeSchelp2002}.
+
+We study $G=P_3$, the path with three vertices and two edges, and $H=C_n$. By a theorem of Faudree, Lawrence,
+Parsons and Schelp~\cite{FLPS1974} (Theorem~2 in~\cite{CymanDzido2020}), $r(P_3,C_n)=n$ for every $n\ge 4$.
+Throughout, $n\ge 4$ and
+\[
+  a(n):=\rs(P_3,C_n)=\min\{|E(F)| : |V(F)|=n,\ F\arrows(P_3,C_n)\}.
+\]
+This is OEIS sequence A391721~\cite{OEIS_A391721}. The values $a(3),\dots,a(6)=8,6,9,9$ were known
+earlier~\cite{FaudreeSchelp2002,Silaban2015}. Silaban, Baskoro and Uttunggadewa~\cite{Silaban2015} proved
+$\tfrac32 n+2\le a(n)\le 2n-1$ for even $n\ge 8$ (as quoted in~\cite{CymanDzido2020}). Cyman and
+Dzido~\cite{CymanDzido2020} proved $a(7)=13$, computed $a(8),\dots,a(12)=15,17,18,20,22$, and proved
+$a(n)\le 2n-2$ for even $n\ge 12$ by an explicit ``ladder'' graph. They made the following conjecture.
+
+\begin{conjecture}[{Cyman and Dzido~\cite[Conjecture~8]{CymanDzido2020}}]\label{conj:CD}
+For all $n\ge 10$, $\rs(P_3,C_n)=2n-2$.
+\end{conjecture}
+
+The paper~\cite{CymanDzido2020} names $\rs(P_3,C_{13})$ as the first open case. Our main result is that the
+conjecture fails for every $n\ge 17$.
+
+\begin{theorem}\label{thm:main}
+For every $n\ge 17$, $\rs(P_3,C_n)\le 2n-3$. In particular, Conjecture~\ref{conj:CD} is false.
+\end{theorem}
+
+The witnesses are explicit. For $n=17$ it is the graph on $17$ vertices with $31$ edges with graph6 code
+\verb|PI??@owhc[Bo????G?]?Eo?o|, and for $n=18$ it is the graph on $18$ vertices with $33$ edges with graph6
+code \verb|Q?A]uo??A@kEWK????@?Bg?Y_@_| (Section~\ref{sec:disproof}).
+
+The deficit $2n-2-a(n)$ is unbounded. Our second result places $a(n)$ in a linear window.
+
+\begin{theorem}\label{thm:window}
+\leavevmode
+\begin{enumerate}
+  \item For every $n\ge 7$, $a(n)\ge\lceil 5n/3\rceil$.
+  \item For every $n\ge 50$, $a(n)\le\tfrac{20}{11}n+1$. The same bound holds for $n=17,18,22,23,24,28,29,30$,
+        for $33\le n\le 36$, for $39\le n\le 42$ and for $44\le n\le 48$. Moreover, $a(11r)\le 20r$ for all
+        $r\ge 2$.
+\end{enumerate}
+Consequently $\tfrac53\le\liminf_{n\to\infty} a(n)/n\le\limsup_{n\to\infty} a(n)/n\le\tfrac{20}{11}$.
+\end{theorem}
+
+On the computational side, we prove $a(n)\le 2n-2$ for every odd $n\ge 13$ (Corollary~\ref{cor:2n-2}),
+which was open for odd $n$, and we show $a(13)=24$ by an exhaustive search. Table~\ref{tab:values} in
+Section~\ref{sec:values} collects the values and bounds for $10\le n\le 17$.
+
+\subsection*{Method}
+A colouring has no red $P_3$ exactly when the red edges form a matching, so $F\arrows(P_3,C_n)$ says that
+$F-M$ is Hamiltonian for every matching $M$ of $F$ (Proposition~\ref{prop:equiv}). We build such graphs from
+\emph{robust gadgets}: graphs with two terminals that keep a Hamiltonian path between the terminals after the
+deletion of any matching. Gluing robust gadgets around a cycle, so that consecutive gadgets share a terminal,
+gives a graph with the required property (Theorem~\ref{thm:T}). Each gadget with $k$ vertices and $2k-3$ edges
+saves one edge against $2n-2$ once three of them are combined. A sparser gadget $G_{12}$, with $12$ vertices and
+$20$ edges, already beats $2n-2$ when glued to one other gadget, which gives $n=17$.
+
+\subsection*{Verification}
+Every proof in this paper was checked line by line in a separate review pass by a reviewing agent of the AI
+system described in the Acknowledgments; below, ``the reviewer'' refers to this review pass. The parts of
+Theorems~\ref{thm:main} and~\ref{thm:window}(1) that concern graphs on $n$ vertices are formalized in Lean~4
+with Mathlib, using only the standard axioms (Section~\ref{sec:lean}). The one external input is
+$r(P_3,C_n)=n$~\cite{FLPS1974}, which is cited and not formalized. The finite facts used are robustness of
+three small gadgets (checked by exhaustive enumeration and by Lean's kernel) and the exact values in
+Section~\ref{sec:values}, for which we describe the computations and their cross-checks in
+Section~\ref{sec:comp}.
+
+\subsection*{Organization}
+Section~\ref{sec:prelim} sets up notation and the matching formulation. Section~\ref{sec:gadgets} introduces
+robust gadgets and the gluing theorem. Section~\ref{sec:disproof} proves Theorem~\ref{thm:main}, and
+Section~\ref{sec:window} proves the upper half of Theorem~\ref{thm:window}. Section~\ref{sec:lower} contains
+the structural lemmas, the lower bound, and conjectures toward a better lower bound.
+Section~\ref{sec:values} gives the exact values, Section~\ref{sec:lean} the formalization,
+Section~\ref{sec:comp} the computational methods, and Section~\ref{sec:open} open problems.
+
+% ===========================================================================
+\section{Preliminaries}\label{sec:prelim}
+
+All graphs are finite and simple. A \emph{matching} of $F$ is a set of pairwise vertex-disjoint edges of $F$,
+including the empty set. For $M\subseteq E(F)$, $F-M$ is the spanning subgraph with edge set $E(F)\setminus M$.
+A graph is Hamiltonian if it has a cycle through all its vertices.
+
+\begin{definition}
+A graph $F$ is \emph{matching-robust Hamiltonian} (MRH) if $F-M$ is Hamiltonian for every matching $M$ of $F$.
+\end{definition}
+
+\begin{proposition}\label{prop:equiv}
+Let $n\ge 4$ and let $F$ be a graph on $n$ vertices. Then $F\arrows(P_3,C_n)$ if and only if $F$ is MRH.
+Consequently $a(n)$ is the minimum number of edges of an MRH graph on $n$ vertices.
+\end{proposition}
+
+\begin{proof}
+A red/blue colouring is determined by its red set $R\subseteq E(F)$. There is no red $P_3$ if and only if no
+two red edges share a vertex, that is, $R$ is a matching. Since $|V(F)|=n$, a blue $C_n$ is a Hamiltonian cycle
+of the blue graph $F-R$. Hence $F\arrows(P_3,C_n)$ if and only if $F-R$ is Hamiltonian for every matching $R$.
+The second sentence follows because $r(P_3,C_n)=n$ for $n\ge 4$~\cite{FLPS1974}.
+\end{proof}
+
+\begin{lemma}[Monotonicity]\label{lem:mono}
+If $F$ is MRH and $F'\supseteq F$ is a graph on the same vertex set, then $F'$ is MRH. Moreover, $F$ is MRH if and
+only if $F-M$ is Hamiltonian for every \emph{maximal} matching $M$ of $F$.
+\end{lemma}
+
+\begin{proof}
+Let $M'$ be a matching of $F'$. Then $M:=M'\cap E(F)$ is a matching of $F$, and $F-M\subseteq F'-M'$. A
+Hamiltonian cycle of $F-M$ is therefore one of $F'-M'$. For the second claim, if $M\subseteq M'$ then
+$F-M'\subseteq F-M$, so a Hamiltonian cycle of $F-M'$ is one of $F-M$.
+\end{proof}
+
+By Lemma~\ref{lem:mono}, if no MRH graph on $n$ vertices has exactly $m$ edges, then none has fewer than $m$
+(add edges one at a time). So $a(n)\ge m+1$ follows from a search over graphs with exactly $m$ edges.
+
+For the rest of this section, fix an MRH graph $F$ on $n$ vertices, a matching $M$, $H:=F-M$ and a Hamiltonian
+cycle $Z$ of $H$. We use three facts repeatedly.
+\begin{enumerate}
+  \item[(Z1)] $Z$ uses exactly two edges at every vertex.
+  \item[(Z2)] $Z$ contains no cycle other than itself. In particular, $Z$ contains no cycle of length $<n$.
+  \item[(Z3)] (\emph{Forcing.}) If $\deg_H(x)=2$, both edges of $H$ at $x$ lie in $Z$. In particular, if
+        $\deg_F(x)=3$ and $M$ contains an edge at $x$, the other two edges of $F$ at $x$ lie in $Z$.
+\end{enumerate}
+
+\begin{lemma}\label{lem:basic}
+Let $F$ be MRH on $n\ge 3$ vertices.
+\begin{enumerate}
+  \item[(L1)] $\delta(F)\ge 3$.
+  \item[(L2)] $F$ is Hamiltonian, hence $2$-connected and bridgeless, and $F-X$ has at most $|X|$ components for
+        every nonempty $X\subseteq V(F)$.
+  \item[(F)] In any Hamiltonian graph $H$ on at least $3$ vertices, every vertex has at most two neighbours of
+        degree~$2$ in $H$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(L1) Taking $M=\emptyset$ shows that every degree is at least $2$. If $\deg x\le 2$, let $M$ consist of one edge
+at $x$; then $\deg_H x\le 1$, contradicting (Z1). (L2) Take $M=\emptyset$; the rest is standard for Hamiltonian
+graphs. (F) If $u$ is a neighbour of $w$ with $\deg_H u=2$, then $uw$ lies on every Hamiltonian cycle (Z3). Three
+such neighbours would give $w$ three cycle edges, contradicting (Z1).
+\end{proof}
+
+% ===========================================================================
+\section{Robust gadgets and the gluing theorem}\label{sec:gadgets}
+
+\begin{definition}
+A \emph{robust gadget} is a triple $(G;s,t)$, where $G$ is a graph and $s\ne t$ are non-adjacent vertices of $G$
+(the \emph{terminals}), such that for every matching $M$ of $G$ the graph $G-M$ has a Hamiltonian path from $s$
+to $t$. The \emph{deficit} of $G$ is $d(G):=2|V(G)|-|E(G)|$.
+\end{definition}
+
+The definition places no condition on whether $M$ covers a terminal. Robustness is symmetric in $s$ and $t$.
+
+\subsection{Three gadgets}
+\begin{description}
+  \item[Gadget $A$] ($7$ vertices, $11$ edges, $d=3$). Take $K_{3,3}$ with parts $\{a_1,a_2,a_3\}$ and
+  $\{y_1,y_2,y_3\}$, and add a vertex $t$ adjacent to $y_2$ and $y_3$. The terminals are $(a_1,t)$. This is
+  $K_{4,3}$ minus an edge. It is isomorphic to the end piece $\{x\}\cup L_1\cup L_2\cup L_3$ of the ladder in
+  \cite[Theorem~6]{CymanDzido2020}.
+  \item[Gadget $B$] ($8$ vertices, $13$ edges, $d=3$). Take $K_{3,3}$ with parts $\{x_0,x_1,x_2\}$ and
+  $\{y_5,y_6,y_7\}$, and add a vertex $s$ adjacent to $x_0,x_1$ and a vertex $t$ adjacent to $y_6,y_7$. The
+  terminals are $(s,t)$.
+  \item[Gadget $G_{12}$] ($12$ vertices, $20$ edges, $d=4$). Vertex set $\{0,1,\dots,11\}$, terminals $(5,6)$,
+  and edges
+  \begin{gather*}
+  06,\ 16,\ 07,\ 17,\ 27,\ 08,\ 18,\ 28,\ 09,\ 39,\\
+  49,\ 59,\ 2\,10,\ 3\,10,\ 4\,10,\ 5\,10,\ 1\,11,\ 2\,11,\ 3\,11,\ 4\,11.
+  \end{gather*}
+  Its graph6 code is \verb|K??EFB_f@wN?|. The terminals have degree $2$, with $N(5)=\{9,10\}$ and
+  $N(6)=\{0,1\}$. The degrees of vertices $0,\dots,11$ are $4,4,4,3,3,2,2,3,3,4,4,4$.
+\end{description}
+
+\begin{lemma}[{Hamiltonian paths in $K_{3,3}$ minus a matching}]\label{lem:K}
+Let $M'$ be a matching of $K_{3,3}$ with parts $X,Y$, and let $a\in X$, $y\in Y$. Then $K_{3,3}-M'$ has a
+Hamiltonian $a$--$y$ path unless $|M'|=2$ and $M'$ covers neither $a$ nor $y$, or $|M'|=3$ and $ay\in M'$.
+\end{lemma}
+
+\begin{proof}
+(i) Suppose $ay\notin M'$. Extend $M'$ to a perfect matching $P$ of $K_{3,3}$ with $ay\notin P$. If $a$ or $y$ is
+covered by $M'$, any extension works. If neither is covered then $|M'|\le 1$, since $|M'|=2$ is excluded and
+$|M'|=3$ would cover $a$. The uncovered part is then $K_{r,r}$ with $r\ge 2$, and we can match $a$ to a vertex
+other than $y$ and complete. Now $K_{3,3}-P$ is $2$-regular, bipartite and on $6$ vertices, hence a $6$-cycle, and
+it contains $ay$. Deleting $ay$ from this cycle gives a Hamiltonian $a$--$y$ path in
+$K_{3,3}-P\subseteq K_{3,3}-M'$.
+
+(ii) Suppose $ay\in M'$ and $|M'|\le 2$. Write $X=\{a,a',a''\}$ and $Y=\{y,y',y''\}$ with
+$M'\subseteq\{ay,a'y'\}$. The path $a\,y'\,a''\,y''\,a'\,y$ avoids $M'$, because the $M'$-partner of $a$ is $y$,
+that of $y'$ is $a'$ or none, $a''$ and $y''$ are uncovered, and the partner of $y$ is $a$.
+\end{proof}
+
+\begin{lemma}\label{lem:A}
+$(A;a_1,t)$ is a robust gadget.
+\end{lemma}
+
+\begin{proof}
+Let $M$ be a matching of $A$ and $M'=M\cap E(K_{3,3})$. For $j\in\{2,3\}$ with $ty_j\notin M$, a Hamiltonian
+$a_1$--$y_j$ path of $K_{3,3}-M'$ followed by $y_jt$ is a Hamiltonian $a_1$--$t$ path of $A-M$. By
+Lemma~\ref{lem:K} it suffices to find such a $j$ for which neither exception holds.
+
+\emph{$t$ is matched}, say $ty_3\in M$; the swap $y_2\leftrightarrow y_3$ is an automorphism fixing $a_1$ and
+$t$. Take $j=2$. Since $y_3$ is not covered by $M'$, $|M'|\le 2$, and if $|M'|=2$ then $M'$ covers both $y_1$ and
+$y_2$. So no exception applies.
+
+\emph{$t$ is unmatched}, so both values of $j$ are allowed. If $|M'|=3$, then $a_1$ has a single $M'$-partner,
+so $a_1y_2\notin M'$ or $a_1y_3\notin M'$; choose that $j$. If $|M'|=2$ and $a_1$ is uncovered, $M'$ covers two
+of $y_1,y_2,y_3$, so at least one of $y_2,y_3$; choose that $j$. Otherwise no exception applies.
+\end{proof}
+
+\begin{lemma}\label{lem:B}
+$(B;s,t)$ is a robust gadget.
+\end{lemma}
+
+\begin{proof}
+Let $M'=M\cap E(K_{3,3})$. A Hamiltonian $s$--$t$ path of $B-M$ is $s\,x_i\,[\,$Hamiltonian $x_i$--$y_j$ path of
+$K_{3,3}-M'\,]\,y_j\,t$ with $i\in\{0,1\}$, $sx_i\notin M$, $j\in\{6,7\}$ and $ty_j\notin M$. We apply
+Lemma~\ref{lem:K}.
+
+\emph{Neither $s$ nor $t$ is matched.} If $|M'|=3$, at most two of the four pairs $x_iy_j$ with $i\in\{0,1\}$ and
+$j\in\{6,7\}$ lie in $M'$; pick another. If $|M'|=2$, $M'$ covers two of $x_0,x_1,x_2$, hence one of $x_0,x_1$;
+take that $x_i$ and any $j$. If $|M'|\le 1$, any $i,j$ work.
+
+\emph{$s$ is matched}, to $x_i$. Then $x_i$ is not covered by $M'$, so $|M'|\le 2$, and we must use $i'=1-i$. If
+$|M'|=2$, it covers both vertices of $\{x_0,x_1,x_2\}\setminus\{x_i\}$, including $x_{i'}$. So no exception applies
+to $x_{i'}$ and any allowed $y_j$. The case where $t$ is matched is symmetric ($|M'|=2$ then covers $y_{j'}$), and
+the case where both are matched combines the two arguments.
+\end{proof}
+
+\begin{lemma}\label{lem:G12}
+$(G_{12};5,6)$ is a robust gadget.
+\end{lemma}
+
+\begin{proof}
+$G_{12}$ has $1315$ matchings, including the empty one. For each, an exhaustive check finds a Hamiltonian
+$5$--$6$ path in $G_{12}-M$. The check was carried out independently by three programs (Section~\ref{sec:comp}),
+and the statement is also proved in Lean by kernel evaluation of a certificate that pairs every matching with
+an explicit path (Section~\ref{sec:lean}).
+\end{proof}
+
+The same computations confirm Lemmas~\ref{lem:A} and~\ref{lem:B} ($60$ and $114$ matchings, respectively).
+$G_{12}$ itself is not Hamiltonian, so it is a gadget only, not an MRH graph.
+
+\subsection{Operations on robust gadgets}
+
+\begin{lemma}[Ladder step]\label{lem:ladder}
+Let $(G;s,t)$ be a robust gadget. Add two new vertices $s',t'$ and the four edges $ss',st',ts',tt'$. The resulting
+graph $G^{+1}$ with terminals $(s',t')$ is a robust gadget with $|V(G^{+1})|=|V(G)|+2$ and
+$|E(G^{+1})|=|E(G)|+4$. In particular $d(G^{+1})=d(G)$.
+\end{lemma}
+
+\begin{proof}
+The new edges form the $4$-cycle $s\,s'\,t\,t'\,s$, whose two perfect matchings are $\{ss',tt'\}$ and $\{st',ts'\}$.
+Let $M$ be a matching of $G^{+1}$. Then $M$ meets the $4$-cycle in a matching of the $4$-cycle, which is contained
+in one of its two perfect matchings, so the other one, $N$, avoids $M$. Since $M\cap E(G)$ is a matching of $G$,
+there is a Hamiltonian $s$--$t$ path $P$ in $G-M$. If $N=\{ss',tt'\}$, then $s'\,s\,P\,t\,t'$ is a Hamiltonian
+$s'$--$t'$ path of $G^{+1}-M$. If $N=\{st',ts'\}$, then $s'\,t\,P^{-1}\,s\,t'$ is one. The new terminals are distinct
+and non-adjacent.
+\end{proof}
+
+Write $G^{+k}$ for $k\ge 0$ ladder steps. Iterating Lemma~\ref{lem:ladder} shows that $A^{+k}$ and $B^{+k}$ are
+robust with deficit $3$.
+
+\begin{lemma}[Series composition]\label{lem:series}
+Let $(G_1;s_1,t_1)$ and $(G_2;s_2,t_2)$ be robust gadgets on disjoint vertex sets. Identify $t_1$ with $s_2$. The
+result $G_1\cdot G_2$ with terminals $(s_1,t_2)$ is a robust gadget with $|V|=|V(G_1)|+|V(G_2)|-1$ and
+$|E|=|E(G_1)|+|E(G_2)|$.
+\end{lemma}
+
+\begin{proof}
+No edge joins $G_1-t_1$ to $G_2-s_2$, so $s_1t_2$ is not an edge and the edge sets are disjoint. A matching $M$
+restricts to matchings of $G_1$ and $G_2$. Concatenating the two Hamiltonian paths at the shared vertex gives a
+Hamiltonian $s_1$--$t_2$ path.
+\end{proof}
+
+\subsection{The gluing theorem}
+
+\begin{construction}
+Let $r\ge 2$ and let $(G_i;s_i,t_i)$, $i\in\mathbb{Z}_r$, be robust gadgets on disjoint vertex sets. The
+\emph{gadget cycle} $\Cyc(G_0,\dots,G_{r-1})$ is obtained by identifying $t_i$ with $s_{i+1}$ for every $i$
+(indices mod $r$), without adding edges. Write $x_i$ for the identified vertex $s_i=t_{i-1}$.
+\end{construction}
+
+\begin{theorem}[Gluing theorem]\label{thm:T}
+Let $r\ge 2$, let $(G_i;s_i,t_i)$ be robust gadgets, and let $F=\Cyc(G_0,\dots,G_{r-1})$, with $|V(F)|\ge 3$. Then
+$F$ is a simple graph, it is MRH, and
+\[
+  |V(F)|=\sum_i |V(G_i)|-r,\qquad |E(F)|=\sum_i |E(G_i)|=2|V(F)|-\sum_i\bigl(d(G_i)-2\bigr).
+\]
+In particular, if every $G_i$ has deficit $3$ then $|E(F)|=2|V(F)|-r$.
+\end{theorem}
+
+\begin{proof}
+\emph{Simplicity and counts.} Interiors of distinct gadgets are disjoint, so two gadgets can share an edge only if
+it joins two shared terminals. For $r\ge 3$, consecutive terminal pairs $\{x_i,x_{i+1}\}$ are distinct. For $r=2$,
+the two gadgets share both terminals $x_0,x_1$, but $x_0x_1$ is an edge of neither, since terminals of a robust
+gadget are non-adjacent. Hence the edge sets are pairwise disjoint and contain no loops, and
+$|E(F)|=\sum|E(G_i)|$. Each of the $r$ identifications removes one vertex. Finally,
+$\sum|E(G_i)|=\sum(2|V(G_i)|-d(G_i))=2(|V(F)|+r)-\sum d(G_i)$.
+
+\emph{MRH.} Let $M$ be a matching of $F$ and $M_i:=M\cap E(G_i)$, a matching of $G_i$. Since no edge lies in two
+gadgets, every edge of $M$, including an edge at a shared vertex $x_j$, belongs to exactly one $M_i$. Robustness
+gives a Hamiltonian $x_i$--$x_{i+1}$ path $P_i$ in $G_i-M_i$. The paths are pairwise edge-disjoint and meet only at
+the vertices $x_j$. At each $x_j$ their union uses one edge of $P_{j-1}$ and one edge of $P_j$, and it uses two
+edges at every interior vertex. Following $x_0\,P_0\,x_1\,P_1\cdots P_{r-1}\,x_0$ visits every interior vertex
+exactly once and every $x_j$ once, so the union is a Hamiltonian cycle of $F-M$. For $r=2$ it is a cycle and not a
+doubled edge, because neither $P_i$ is a single edge.
+\end{proof}
+
+\begin{remark}
+For $r=2$, $\Cyc(G^{+k},G')$ is the graph obtained from $G$ by $k$ ladder steps followed by identifying the last
+layer with the terminals of $G'$. With the cyclic identification of the construction ($t$ of each copy of $A$
+glued to $a_1$ of the other), $\Cyc(A^{+k},A)$ is isomorphic to the ladder $F_n$ of \cite[Theorem~6]{CymanDzido2020}
+for every even $n=12+2k\ge 12$. At $n=12$, identifying $a_1$ with $a_1$ and $t$ with $t$ instead gives a different
+$22$-edge MRH graph, with a vertex of degree~$6$.
+\end{remark}
+
+\begin{corollary}\label{cor:2n-2}
+For every $n\ge 12$, $a(n)\le 2n-2$. For even $n=12+2k$ a witness is $\Cyc(A^{+k},A)$; for odd $n=13+2k$ it is
+$\Cyc(A^{+k},B)$.
+\end{corollary}
+
+\begin{proof}
+By Lemmas~\ref{lem:A}, \ref{lem:B} and~\ref{lem:ladder}, $A^{+k}$ and $B$ are robust with deficit $3$. Apply
+Theorem~\ref{thm:T} with $r=2$: $|V|=(7+2k)+7-2=12+2k$ or $(7+2k)+8-2=13+2k$, and $|E|=2|V|-2$.
+\end{proof}
+
+For even $n\ge 12$ this recovers \cite[Theorem~6]{CymanDzido2020}. For odd $n\ge 13$ it is new: we are not aware
+of any published bound below $2n-1$ for odd $n$. (The bound $2n-1$ of~\cite{Silaban2015} is quoted for even $n$
+in~\cite[Theorem~3]{CymanDzido2020}.) For $n=10,11$, $a(n)\le 2n-2$ holds by the computed values.
+
+% ===========================================================================
+\section{The disproof}\label{sec:disproof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Lemmas~\ref{lem:A}, \ref{lem:B}, \ref{lem:G12} and~\ref{lem:ladder}, the gadgets $G_{12}$ (deficit $4$) and
+$A^{+k}$, $B$ (deficit $3$) are robust. Apply Theorem~\ref{thm:T}.
+\begin{itemize}
+  \item $n=17$: $F_{17}=\Cyc(G_{12},A)$ has $12+7-2=17$ vertices and $20+11=31=2\cdot 17-3$ edges.
+  \item Even $n=18+2k$, $k\ge 0$: $\Cyc(A^{+k},A,A)$ has $n$ vertices and $2n-3$ edges.
+  \item Odd $n=19+2k$, $k\ge 0$: $\Cyc(A^{+k},A,B)$ has $n$ vertices and $2n-3$ edges.
+\end{itemize}
+Each graph is MRH, so $a(n)\le 2n-3$ by Proposition~\ref{prop:equiv}.
+\end{proof}
+
+The Lean formalization (Section~\ref{sec:lean}) covers every $n\ge 17$ using series composition
+(Lemma~\ref{lem:series}) instead of ladders. A robust chain is closed with Theorem~\ref{thm:T} for $r=2$. The base
+cases are $17=G_{12}+A$, $18=AA+A$, $19=AA+B$, $20=AB+B$, $21=BB+B$ and $22=G_{12}+G_{12}$, and the step
+$n\to n+6$ appends one copy of $A$. Here $XY+Z$ denotes $\Cyc(X\cdot Y,Z)$.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Explicit witnesses. All are MRH by Theorem~\ref{thm:T}. Each graph6 code was decoded independently,
+compared up to isomorphism with a rebuild from the gadget definitions, and checked directly by the programs listed
+(Section~\ref{sec:comp}).}\label{tab:witness}
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+graph & $n$ & $m$ & & graph6 \\
+\midrule
+$\Cyc(G_{12},A)$ & 17 & 31 & $2n-3$ & \verb|PI??@owhc[Bo????G?]?Eo?o| \\
+$\Cyc(A,A,A)$    & 18 & 33 & $2n-3$ & \verb|Q?A]uo??A@kEWK????@?Bg?Y_@_| \\
+$\Cyc(A,A,B)$    & 19 & 35 & $2n-3$ & \verb|R?A]uo??A@kEWKG?C??????]?@s?B_| \\
+$\Cyc(G_{12},G_{12})$ & 22 & 40 & $2n-4$ & \verb|UI??@owhc[Bo_?_??????????B_?FA?Cp??w??]?| \\
+$\Cyc(A,A,A,A)$  & 24 & 44 & $2n-4$ & see data repository \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Direct checks of the witnesses}
+Although the proof needs only Lemmas~\ref{lem:A}--\ref{lem:G12}, the witnesses were also checked directly.
+\begin{itemize}
+  \item $n=17$, degree sequence $3^7 4^9 5^1$, $2$-connected. An all-matchings checker with Held--Karp
+  dynamic programming written from the definition accepts all $47{,}084$ matchings; a second all-matchings
+  program agrees; two further deciders agree, one of them over all $1734$ maximal matchings.
+  \item $n=18$, degree sequence $3^9 4^6 5^3$, $2$-connected, with exactly three $2$-vertex cuts. All $90{,}720$
+  matchings ($2248$ maximal) were accepted by two all-matchings programs and two further deciders, and by four
+  independently written programs (C Held--Karp, C backtracking, Python Held--Karp, and a SAT encoding).
+  \item Every single-edge deletion of the $n=17$ and $n=18$ witnesses fails to be MRH, by two deciders.
+  \item $\Cyc(A,A,B)$ ($179{,}652$ matchings) and $\Cyc(A,A,A,A)$ ($4{,}074{,}696$ matchings) were accepted by the
+  all-matchings checker.
+\end{itemize}
+
+\begin{remark}
+A cycle of $r$ copies of $A$ has $n=6r$ vertices and $11r=2n-r$ edges, so $a(6r)\le\tfrac{11}{6}n$ and the
+deficit $2n-2-a(n)$ is unbounded. The quantity $D(F):=4n-2|E(F)|=\sum_v(4-\deg v)$ equals $6$ on
+$\Cyc(A,A,A)$ and $8$ on $\Cyc(A,A,A,A)$, so no bound of the form $D(F)\le 4$ holds for MRH graphs. The graph
+$\Cyc(A,A,A)$ also shows that the decomposition of an MRH graph along its $2$-vertex cuts need not be a path: its
+three $2$-cuts form a star.
+\end{remark}
+
+% ===========================================================================
+\section{The growth window}\label{sec:window}
+
+The lower bound in Theorem~\ref{thm:window} is Corollary~\ref{cor:53} below. For the upper bound we use cycles of
+copies of $G_{12}$ and $A$. A cycle of $r\ge 2$ robust gadgets, each with $k$ vertices and $e$ edges, has $r(k-1)$
+vertices and $re$ edges, so its \emph{cycle constant} is $e/(k-1)$. It equals $11/6$ for $A$, $13/7$ for $B$ and
+$20/11$ for $G_{12}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:window}(2)]
+A gadget cycle of $r$ copies of $G_{12}$ and $s$ copies of $A$ ($r+s\ge 2$, $|V|\ge 3$) is MRH by
+Theorem~\ref{thm:T} and has
+\[
+  n=12r+7s-(r+s)=11r+6s,\qquad m=20r+11s=\tfrac{20}{11}n+\tfrac{s}{11}.
+\]
+Replacing eleven copies of $A$ by six copies of $G_{12}$ keeps $n$ and lowers $m$ by $1$, so we may take
+$0\le s\le 10$; then $m\le\frac{20}{11}n+\frac{10}{11}<\frac{20}{11}n+1$. With $s=0$ we get $a(11r)\le 20r$ for
+$r\ge 2$. Since $\gcd(6,11)=1$, the largest integer not of the form $11r+6s$ with $r,s\ge 0$ is
+$11\cdot 6-11-6=49$. So every $n\ge 50$ has such a representation, and the reduced one has $r+s\ge 5$. The
+integers $n$ with $17\le n\le 49$ of the form $11r+6s$ ($r+s\ge 2$) are exactly those listed in the theorem.
+\end{proof}
+
+\begin{remark}\label{rem:gaps}
+For $17\le n\le 49$, the no-ladder family above misses $n=19$, $20$, $21$, $25$, $26$, $27$, $31$, $32$, $37$,
+$38$, $43$ and $49$. For $n=19,20,21$ the bound $\frac{20}{11}n+1$ follows from $a(n)\le 2n-3$. For the
+remaining nine values $2n-3>\frac{20}{11}n+1$, and we do not claim the bound there. Ladder steps fill some of
+these values (for example, $\Cyc(G_{12},A,A)$ with one ladder step has $n=25$ and $m=46$), but we do not use
+them. The ``$+1$'' is uniform over residues; the bound is exact on $n=11r$.
+\end{remark}
+
+% ===========================================================================
+\section{Structural lemmas and the lower bound}\label{sec:lower}
+
+Throughout this section $F$ is MRH on $n$ vertices, $S$ is the set of vertices of degree $3$, $s=|S|$, and
+$N:=V(F)\setminus S$. We use (Z1)--(Z3) and Lemma~\ref{lem:basic}.
+
+\begin{lemma}[$3$-edge-connectivity]\label{lem:L3}
+If $n\ge 4$, then $F$ is $3$-edge-connected.
+\end{lemma}
+
+\begin{proof}
+Let $[X,\bar X]$ be an edge cut with at most two edges. One edge would be a bridge, contradicting (L2). Let the cut
+be $\{e,f\}$. If $e$ and $f$ are disjoint, then with $M=\{e\}$ the edge $f$ is a bridge of the Hamiltonian graph
+$H$, which is impossible. Otherwise $e=ab$ and $f=ac$ share a vertex $a$; by renaming the sides we may assume
+$a\in X$ and $b,c\in\bar X$. If $X=\{a\}$ then $\deg a=2$, contradicting (L1). Otherwise every edge leaving
+$X\setminus\{a\}$ ends at $a$ or inside $X$, so $a$ separates $X\setminus\{a\}$ from $\bar X$, contradicting (L2).
+\end{proof}
+
+\begin{lemma}[$2$-vertex cuts]\label{lem:L4}
+If $F-\{x,y\}$ is disconnected, then it has exactly two components, and each of $x$ and $y$ has at least two
+neighbours in each component.
+\end{lemma}
+
+\begin{proof}
+By (L2), $F-\{x,y\}$ has at most two components, so exactly two. Let $K$ be a component. If $x$ had no neighbour in
+$K$, then $y$ would be a cut vertex of $F$. Suppose $x$ has exactly one neighbour $a\in K$, and let $M=\{xa\}$. Then
+$y$ is the only vertex of $H$ joining $K$ to the rest of the graph, which contains $x$. So $y$ is a cut vertex of
+the Hamiltonian graph $H$, a contradiction. The same argument applies with $x$ and $y$ exchanged.
+\end{proof}
+
+MRH graphs need not be $3$-connected. The gadget cycles of Section~\ref{sec:disproof} have $2$-vertex cuts, and
+two of the eight extremal graphs for $n=12$ have connectivity $2$.
+
+\begin{lemma}[$3$-edge cuts]\label{lem:L5}
+Let $n\ge 4$ and let $[X,Y]$ be an edge cut with exactly three edges. Then either the three edges are pairwise
+disjoint, or they all meet one vertex $w$ and the side containing $w$ is $\{w\}$.
+\end{lemma}
+
+\begin{proof}
+Suppose two cut edges $e_1,e_2$ share an endpoint $w\in Y$ and the third, $e_3=ab$ with $a\in X$ and $b\in Y$, is
+not incident to $w$, so $b\ne w$. With $M=\{e_3\}$, the only edges of $H$ between $X$ and $Y$ are $e_1,e_2$, both
+at $w$. Then $H-w$ has no edge between $X$ and $Y\setminus\{w\}\ni b$, both nonempty, so $w$ is a cut vertex of the
+Hamiltonian graph $H$, a contradiction. If all three cut edges meet $w\in Y$ and $Y\ne\{w\}$, then $w$ is a cut
+vertex of $F$, contradicting (L2).
+\end{proof}
+
+\begin{lemma}\label{lem:lemmaA}
+If $n\ge 7$, no vertex of $F$ has three neighbours of degree $3$.
+\end{lemma}
+
+\begin{proof}
+Suppose $w$ has neighbours $u_1,u_2,u_3$ of degree $3$, and let $A_i=N(u_i)\setminus\{w\}$, so $|A_i|=2$. In each
+case we give a matching $M$ such that $H=F-M$ is not Hamiltonian.
+
+\emph{Case 1: some pair is adjacent, say $u_1u_2\in E$.} (1a) If $u_3$ has a neighbour
+$z\notin\{w,u_1,u_2\}$, let $M=\{u_1u_2,u_3z\}$. Each $u_i$ has degree $2$ in $H$ and is adjacent to $w$, which
+contradicts Lemma~\ref{lem:basic}(F). (1b) If $N(u_3)=\{w,u_1,u_2\}$, then since all three have degree $3$,
+$N(u_1)=\{w,u_2,u_3\}$ and $N(u_2)=\{w,u_1,u_3\}$. So $\{u_1,u_2,u_3\}$ has no neighbour other than $w$, and as
+$n\ge 5$, $w$ is a cut vertex, contradicting (L2).
+
+\emph{Case 2: $u_1,u_2,u_3$ are pairwise non-adjacent}, so $A_i\subseteq V\setminus\{w,u_1,u_2,u_3\}$. (2a) If
+there are distinct $z_i\in A_i$, then $M=\{u_1z_1,u_2z_2,u_3z_3\}$ is a matching and Lemma~\ref{lem:basic}(F)
+applies at $w$. (2b) Otherwise, by Hall's theorem some subfamily of the $A_i$ has a union smaller than its size.
+Every single $A_i$ and every pair has a union of size at least $2$, so $|A_1\cup A_2\cup A_3|\le 2$, that is,
+$A_1=A_2=A_3=\{p,q\}$. Let $M=\{u_1p,u_2q\}$. In $H$, $N_H(u_1)=\{w,q\}$ and $N_H(u_2)=\{w,p\}$, so
+$u_1w,u_1q,u_2w,u_2p\in Z$ by (Z3). Then $w$ already has two edges of $Z$, so $u_3w\notin Z$, and as
+$N_H(u_3)=\{w,p,q\}$, also $u_3p,u_3q\in Z$. Now $Z$ contains the $6$-cycle $w\,u_1\,q\,u_3\,p\,u_2\,w$, which is
+shorter than $n$, contradicting (Z2).
+\end{proof}
+
+The hypothesis $n\ge 7$ is needed: $K_4$ (Case~1b) and $K_{3,3}$ (Case~2b) are MRH.
+
+\begin{corollary}\label{cor:53}
+If $n\ge 7$, then $|E(F)|\ge\lceil 5n/3\rceil$. Hence $a(n)\ge\lceil 5n/3\rceil$ for $n\ge 7$.
+\end{corollary}
+
+\begin{proof}
+Count pairs $(w,u)$ with $u\in S$ and $wu\in E$. There are $3s$ of them, and by Lemma~\ref{lem:lemmaA} at most
+$2n$. So $s\le 2n/3$, and by (L1), $2|E|=\sum_v\deg v\ge 3s+4(n-s)=4n-s\ge 10n/3$.
+\end{proof}
+
+For $n\ge 13$ this improves the bound $\frac32n+2$ of~\cite{Silaban2015}. Equality in Corollary~\ref{cor:53}
+forces every vertex to have exactly two neighbours in $S$ and every vertex of $N$ to have degree $4$.
+
+\begin{lemma}[Forcible short cycle]\label{lem:C}
+Let $C$ be a cycle of $F$ with $|C|<n$, and let $T\subseteq V(C)\cap S$ be a vertex cover of $E(C)$. For $t\in T$
+let $o(t)$ be its unique edge not on $C$. If $M:=\{o(t):t\in T\}$ is a matching (where $o(t)=o(t')$ is allowed
+when it is a chord $tt'$), then $F$ is not MRH.
+\end{lemma}
+
+\begin{proof}
+In $H=F-M$, each $t\in T$ has exactly its two $C$-edges, so both lie in $Z$ by (Z3). Every edge of $C$ has an end
+in $T$, so $C\subseteq Z$, contradicting (Z2).
+\end{proof}
+
+\subsection{Counting degree-$3$ vertices along a Hamiltonian cycle}
+
+\begin{lemma}\label{lem:Z}
+Let $Z$ be a Hamiltonian cycle of any graph on $n$ vertices, let $S$ be any set of vertices, and let $e_Z(S)$ be the
+number of edges of $Z$ with both ends in $S$. Then $2|S|\le n+e_Z(S)$.
+\end{lemma}
+
+\begin{proof}
+Every vertex has $Z$-degree $2$. So $Z$ has $2|S|-2e_Z(S)$ edges between $S$ and $V\setminus S$, and at most
+$2(n-|S|)$ of them, since each vertex outside $S$ has $Z$-degree $2$. Hence $4|S|-2e_Z(S)\le 2n$.
+\end{proof}
+
+Lemma~\ref{lem:Z} is pure counting. The content is in the choice of $M$ below.
+
+\begin{corollary}\label{cor:Z1}
+Let $n\ge 7$. The components $K_1,\dots,K_q$ of $F[S]$ are paths and cycles, and
+\[
+  2s\le n+\sum_{i}\bigl(|E(K_i)|-\nu(K_i)\bigr)
+     = n+\sum_{K_i\text{ path}}\bigl(\lceil |K_i|/2\rceil-1\bigr)+\sum_{K_i\text{ cycle}}\lceil |K_i|/2\rceil,
+\]
+where $\nu$ denotes the matching number.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:lemmaA}, $F[S]$ has maximum degree at most $2$. Let $M$ be the union of maximum matchings of the
+$K_i$; it is a matching of $F$. Let $Z$ be a Hamiltonian cycle of $F-M$. Every edge of $Z$ inside $S$ is an edge of
+some $K_i$ not in $M$, so $e_Z(S)\le\sum_i(|E(K_i)|-\nu(K_i))$. Apply Lemma~\ref{lem:Z}. A path on $k$ vertices
+contributes $(k-1)-\lfloor k/2\rfloor=\lceil k/2\rceil-1$ and a cycle contributes $k-\lfloor k/2\rfloor=\lceil k/2\rceil$.
+\end{proof}
+
+\begin{corollary}\label{cor:Z2}
+Let $n\ge 7$. If every component of $F[S]$ has at most two vertices, then $s\le n/2$. If moreover exactly one
+component is a path on $3$ or $4$ vertices and all others have at most two vertices, then $s\le(n+1)/2$.
+\end{corollary}
+
+\begin{proof}
+In Corollary~\ref{cor:Z1}, components with one or two vertices contribute $0$, and a path on $3$ or $4$ vertices
+contributes $1$.
+\end{proof}
+
+\subsection{Conjectures toward a better lower bound}
+
+Corollary~\ref{cor:Z2} proves the following conjecture under restrictions on $F[S]$.
+
+\begin{conjecture}\label{conj:S}
+Every MRH graph on $n\ge 7$ vertices has $s\le (n+1)/2$ vertices of degree $3$.
+\end{conjecture}
+
+Since $2|E|\ge 4n-s$, Conjecture~\ref{conj:S} would give $a(n)\ge\lceil(7n-1)/4\rceil$. It is tight for cycles of
+copies of $A$ ($s=n/2$) and for several MRH graphs with $n=11$ ($s=6$).
+
+\emph{Computational evidence.} By Lemma~\ref{lem:mono}, adding all edges inside $N$ to an MRH graph gives an MRH
+graph with the same $S$ and the same edges at $S$. It therefore suffices to show that no ``$S$-structure''
+completed by a clique on $N$ is MRH. Here an $S$-structure is a union of paths and cycles on $S$ with spokes into
+$N$, and each vertex of $N$ receives at most two spokes by Lemma~\ref{lem:lemmaA}. An exhaustive enumeration of
+all such structures with $\lfloor (n+1)/2\rfloor<s\le\lfloor 2n/3\rfloor$, followed by an exact MRH test, found
+no MRH completion for any $n\le 17$. So Conjecture~\ref{conj:S} holds for all $n\le 17$.
+
+Let $B_S$ be the bipartite graph of edges between $S$ and $N$, and $\defi(B_S)=s-\nu(B_S)$ its Hall deficiency.
+
+\begin{conjecture}\label{conj:Sprime}
+Every MRH graph on $n\ge 7$ vertices satisfies $\defi(B_S)\le 1$.
+\end{conjecture}
+
+Conjecture~\ref{conj:Sprime} implies Conjecture~\ref{conj:S}: $s-1\le\nu(B_S)\le|N|=n-s$. It holds with
+$\defi=0$ on cycles of copies of $A$, and the same exhaustive enumeration, restricted to structures with
+$\defi\ge 2$, verifies it for all $n\le 14$.
+
+The second conjecture concerns gadgets. Let $b(k)$ be the minimum number of edges of a robust gadget on $k$
+vertices. (A robust gadget automatically has interior degrees at least $3$ and terminal degrees at least $2$.)
+
+\begin{conjecture}\label{conj:B}
+$b(k)=\lceil(9k-8)/5\rceil$ for every $k\ge 5$.
+\end{conjecture}
+
+Computer searches (exhaustive generation with a sound path-forcing filter, then an exact robustness test) give
+$b(k)=\lceil(9k-8)/5\rceil$ for $5\le k\le 14$: $b=8,10,11,13,15,17,19,20,22,24$. These searches have not been
+independently repeated. Gadget $A$ is the unique minimum gadget for $k=7$, and $G_{12}$ is the unique one for
+$k=12$. By Theorem~\ref{thm:T}, a cycle of $r$ copies of a gadget with $k$ vertices and $e$ edges is MRH with
+$n=r(k-1)$ and $m=re$. So if $a(n)\ge cn$ for all large $n$, then $b(k)\ge c(k-1)$ for every $k$. Conversely,
+Conjecture~\ref{conj:B} would imply that gadget cycles cannot go below cycle constant $9/5$, but it would not bound
+$a(n)$, since MRH graphs need not be gadget cycles.
+
+% ===========================================================================
+\section{Exact values for small $n$}\label{sec:values}
+
+Table~\ref{tab:values} lists what is known for $10\le n\le 17$. Upper bounds come from
+Corollary~\ref{cor:2n-2}, Theorem~\ref{thm:main} and the explicit witnesses below, and lower bounds come from
+exhaustive computation or Corollary~\ref{cor:53}. In each exhaustive computation, by Lemma~\ref{lem:mono} it
+suffices to show that no MRH graph has exactly $2n-3$ edges. It also suffices to search graphs with minimum degree
+at least $3$ (L1) that are connected (or $2$-connected, by (L2)).
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Values and bounds for $a(n)=\rs(P_3,C_n)$, $10\le n\le 17$.}\label{tab:values}
+\begin{tabular}{@{}cccp{8.2cm}@{}}
+\toprule
+$n$ & $a(n)$ & $2n-2$ & lower bound method / status \\
+\midrule
+10 & 18 & 18 & SAT, UNSAT at $m=17$ certified by DRAT (drat-trim) and LRAT (cake\_lpr) \\
+11 & 20 & 20 & SAT, UNSAT at $m=19$ certified by DRAT and LRAT \\
+12 & 22 & 22 & SAT, UNSAT at $m=21$ certified by DRAT and LRAT \\
+13 & 24 & 24 & exhaustive over $17{,}362{,}214$ graphs, two programs, independent re-run; no per-graph certificates \\
+14 & 26$^{\dagger}$ & 26 & \TODO{pending certificate} exhaustive over $382{,}262{,}162$ graphs, two methods \\
+15 & 28$^{\dagger}$ & 28 & \TODO{pending certificate} exhaustive over $9{,}346{,}574{,}203$ graphs, second method running \\
+16 & $[27,30]$ & 30 & Corollary~\ref{cor:53}; upper bound $\Cyc(A^{+2},A)$ \\
+17 & $[29,31]$ & 32 & Corollary~\ref{cor:53}; upper bound $\Cyc(G_{12},A)$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright\footnotesize $^{\dagger}$Provisional: lower bound not yet signed off; see the text.
+\end{table}
+
+\subsection*{$n=10,11,12$}
+These values were computed in~\cite{CymanDzido2020}. We confirm them with certified SAT proofs. The CNF has a
+variable for each edge of $K_n$ and encodes:
+(C) the cycle $0\,1\cdots(n-1)\,0$ is present, which loses no generality because MRH graphs are Hamiltonian;
+(D) a lexicographic leader constraint for the dihedral group of that cycle;
+(K) a sequential-counter bound $|E(F)|\le m$;
+(G) every vertex is incident to a chord ($\delta\ge 3$); and
+(H$_M$) for each matching $M$ in a family $\mathcal{M}$ of matchings of $K_n$, $F-M$ is Hamiltonian, encoded by
+vertex positions (for $n=10,11$) or by a $2$-factor with subtour-elimination cuts (for $n=12$).
+The family $\mathcal{M}$ was grown by counterexample-guided refinement, using an untrusted search for a matching
+meeting every Hamiltonian cycle of the current candidate. Soundness of UNSAT rests only on the final CNF and on
+the two WLOG steps (C) and (D). For $m=2n-3$ the CNFs ($6580$ variables and $90{,}597$ clauses for $n=10$;
+$18{,}887$ and $311{,}401$ for $n=11$; $138{,}528$ and $351{,}502$ for $n=12$) are unsatisfiable. CaDiCaL~3.1.0
+\cite{cadical} produced DRAT and LRAT proofs, checked by drat-trim~\cite{drattrim} and by the verified checker
+cake\_lpr~\cite{cakelpr}. As a completeness test, every known MRH graph on $n$ vertices (50 for $n=10$, 184 for
+$n=11$, and the 8 extremal graphs for $n=12$), dihedrally normalized, satisfies the final CNF once the cardinality
+constraint is removed. The SAT witnesses for $m=2n-2$ are isomorphic to known extremal graphs. Independently,
+exhaustive enumeration with two programs reproduces $a(n)$ and the numbers $10,16,2,4,8$ of extremal graphs for
+$n=8,\dots,12$ reported in~\cite{CymanDzido2020}. The WLOG steps (C) and (D) are outside the proof checked by the
+proof checkers.
+
+\subsection*{$n=13$}
+The upper bound $a(13)\le 24$ is $\Cyc(B,A)$ (Corollary~\ref{cor:2n-2}); a witness is
+\verb|L]KqY@???BoM_[|. At least three pairwise non-isomorphic MRH graphs with $24$ edges exist. For the lower
+bound, \texttt{geng -c -d3 13 23:23} from nauty~2.8.9~\cite{McKayPiperno2014} generates all connected graphs with
+$13$ vertices, $23$ edges and minimum degree at least $3$: $17{,}362{,}214$ graphs, a count confirmed by an
+independent \texttt{geng -u} run. Two deciders based on different algorithms (Section~\ref{sec:comp}) found no MRH
+graph among them. An independent re-run of both deciders, with a different partition of the generator output,
+reported the same total, $0$ MRH graphs, and identical aggregate search statistics. On the $2$-connected class
+(\texttt{geng -C -d3}, $17{,}234{,}985$ graphs), two further methods also found no MRH graph. Hence $a(13)=24$.
+This is a computational result: the runs do not produce per-graph certificates, and the evidence is the agreement
+of independent complete runs. \TODO{A SAT/CEGAR run for $n=13$, $m=23$ has returned UNSAT; DRAT/LRAT
+certification was in progress at the time of writing. Add it here if it completes and is reviewed.}
+
+\subsection*{$n=14$ and $n=15$ (provisional)}
+\TODO{pending certificate: $a(14)=26$.} The upper bound $26$ is $\Cyc(A^{+1},A)$. For the lower bound,
+\texttt{geng -C -d3 14 25:25} generates $382{,}262{,}162$ graphs. Two methods found no MRH graph: a
+unit-propagation forcing test, which found for every graph a matching whose deletion leads to a contradiction,
+and a decider with a certificate prefilter that falls through to a full exact search. Both are sound. However,
+neither run wrote out its certificates, and the enumeration has not been independently re-run. A
+certificate-logging re-run with an independent verifier is planned before this value is claimed.
+
+\TODO{pending certificate: $a(15)=28$.} The upper bound $28$ is $\Cyc(A^{+1},B)$; a witness is
+\verb|N]KoWWROA????F_FOB_|. For the lower bound, \texttt{geng -C -d3 15 27:27} generates
+$9{,}346{,}574{,}203$ graphs, and the forcing test finds a certificate for each. An independent second exhaustive
+method was still running at the time of writing. The value will be claimed only once that run finishes with the
+same total and no MRH graph.
+
+\subsection*{$n=16$ and $n=17$}
+Only $27\le a(16)\le 30$ and $29\le a(17)\le 31$ are known. Determining them exactly is left open
+(Problem~\ref{prob:values}).
+
+% ===========================================================================
+\section{Formal verification}\label{sec:lean}
+
+The upper bound $a(n)\le 2n-3$ for $n\ge 17$ and Corollary~\ref{cor:53} are formalized in Lean~4~\cite{lean4} with
+Mathlib~\cite{mathlib}. The development uses Lean toolchain \texttt{leanprover/lean4:v4.33.0-rc2} (a release
+candidate) and Mathlib commit \texttt{51e6992efd06126df61a496bebf8f49482a4e129}, pinned in both the lakefile and the
+manifest.
+
+\subsection*{Definitions}
+A matching of $G$ is a set \texttt{s} of edges of $G$ such that two edges sharing a vertex are equal. This covers
+every matching, including the empty set and non-maximal ones. \texttt{MRH G} states that
+\texttt{G.deleteEdges s} is Hamiltonian for every matching \texttt{s}. Hamiltonicity is Mathlib's
+\texttt{SimpleGraph.IsHamiltonian}. \texttt{ArrowsP3Cn G} states that every red set \texttt{red} of edges contains
+two distinct red edges sharing a vertex or leaves \texttt{G.deleteEdges red} Hamiltonian. A gadget
+\texttt{IsRobust G s t} requires $s\ne t$, $st\notin E(G)$ and a Hamiltonian $s$--$t$ path after deleting any
+matching. \texttt{minMRHEdges n} is the infimum of the edge counts of MRH graphs on \texttt{Fin n}.
+
+\subsection*{Headline statements}
+The main statements, in Lean syntax, are as follows. \texttt{Rob c e} asserts a robust gadget on
+\texttt{Fin (c+1)} with terminals \texttt{0} and \texttt{c} and at most \texttt{e} edges.
+\begin{lstlisting}
+theorem arrowsP3Cn_iff_mrh {G : SimpleGraph V} : ArrowsP3Cn G (*$\leftrightarrow$*) MRH G
+theorem theoremT_cycle (l : List ((*$\mathbb{N}$*) (*$\times$*) (*$\mathbb{N}$*))) (hl : (*$\forall$*) p (*$\in$*) l, Rob p.1 p.2)
+    (hr : 2 (*$\le$*) l.length) (h3 : 3 (*$\le$*) (l.map Prod.fst).sum) :
+    (*$\exists$*) G : SimpleGraph (Fin (l.map Prod.fst).sum), MRH G (*$\wedge$*)
+      G.edgeSet.ncard (*$\le$*) (l.map Prod.snd).sum
+theorem exists_arrows_two_mul_sub_three (n : (*$\mathbb{N}$*)) (hn : 17 (*$\le$*) n) :
+    (*$\exists$*) G : SimpleGraph (Fin n), ArrowsP3Cn G (*$\wedge$*) G.edgeSet.ncard (*$\le$*) 2 * n - 3
+theorem minMRHEdges_set_nonempty (n : (*$\mathbb{N}$*)) (hn : 17 (*$\le$*) n) :
+    (*$\exists$*) m (*$\le$*) 2 * n - 3, (*$\exists$*) (G : SimpleGraph (Fin n)) (_ : DecidableRel G.Adj),
+      MRH G (*$\wedge$*) G.edgeFinset.card = m
+theorem minMRHEdges_le (n : (*$\mathbb{N}$*)) (hn : 17 (*$\le$*) n) : minMRHEdges n (*$\le$*) 2 * n - 3
+theorem mrh_five_thirds (hG : MRH G) (hn : 7 (*$\le$*) Fintype.card V) :
+    10 * Fintype.card V (*$\le$*) 6 * G.edgeFinset.card
+\end{lstlisting}
+Because \texttt{minMRHEdges\_le} is proved from an exhibited witness, it does not rely on the convention
+$\inf\emptyset=0$. \texttt{minMRHEdges\_set\_nonempty} records that the set is nonempty. The Lean edge counts are
+upper bounds (the edge count is at most the length of the edge list, and a union bound is used for gluings), which
+is all an upper bound on $a(n)$ needs. Also formalized are the gluing theorem for $r=2$ and $r=3$
+(\texttt{mrh\_glue2}, \texttt{mrh\_glue3}), series composition (\texttt{rob\_series}), closing a chain
+(\texttt{rob\_close}), monotonicity (\texttt{mrh\_mono}), (L1) (\texttt{three\_le\_degree}), Lemma~\ref{lem:basic}(F)
+(\texttt{forced\_neighbours\_le\_two}) and Lemma~\ref{lem:lemmaA} (\texttt{lemmaA}).
+
+\subsection*{Gadget robustness}
+Lemmas~\ref{lem:A}, \ref{lem:B} and~\ref{lem:G12} are proved in Lean through a certificate checker: a structurally
+recursive enumeration of all matchings of an explicit edge list, with a proof of completeness, pairs each matching
+with an explicit Hamiltonian path. A soundness theorem (\texttt{isRobust\_ofList}) turns a passing check into
+\texttt{IsRobust}. The three checks ($60$, $114$ and $1315$ matchings) are closed by \texttt{decide +kernel}, so the
+kernel evaluates them; each takes $10$ to $25$ seconds. The certificate files are generated by a script. Neither
+\texttt{native\_decide} nor any other compiler-trusting tactic is used.
+
+\subsection*{Axioms and audit}
+\texttt{\#print axioms} reports exactly \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} for
+all $22$ listed theorems of the disproof library, including all statements above, and for the theorems of the
+lower-bound library. Neither library uses \texttt{sorry}, \texttt{admit} or \texttt{native\_decide}. The disproof
+library also has no user-declared axioms and no \texttt{unsafe}, \texttt{extern} or \texttt{implemented\_by}
+declarations, and it does not skip kernel checking. A clean rebuild from a fresh
+build directory with pinned dependencies succeeds. The reviewer also wrote an independent Mathlib-only
+restatement, defining the arrowing relation directly through Hamiltonian cycles. It proves the bound
+$\le 2n-3$ for $n\ge 17$ and the negation of Conjecture~\ref{conj:CD}, and it proves that its $\rs$ agrees with
+\texttt{minMRHEdges} for $n\ge 2$. As a non-vacuity check, it proves that $C_5$ is not MRH. The reviewer also
+rebuilt the Lean witness graphs from the certificate edge lists and checked them outside Lean.
+
+\subsection*{What is not formalized}
+The definition of $\rs(P_3,C_n)$ requires $|V(F)|=r(P_3,C_n)$. The formalization fixes $|V(F)|=n$. The equality
+$r(P_3,C_n)=n$ for $n\ge 4$ is cited from~\cite{FLPS1974} (\cite[Theorem~2]{CymanDzido2020}) and is not formalized.
+Lemmas~\ref{lem:L3}--\ref{lem:L5}, \ref{lem:C}, \ref{lem:Z} and Corollaries~\ref{cor:Z1}--\ref{cor:Z2} are checked on
+paper only, and the exact values of Section~\ref{sec:values} are computational.
+
+% ===========================================================================
+\section{Computational methods and reproducibility}\label{sec:comp}
+
+\subsection*{Deciders for MRH}
+All programs use the exact equivalence of Proposition~\ref{prop:equiv}. Most test only maximal matchings, which
+suffices by Lemma~\ref{lem:mono}.
+\begin{itemize}
+  \item \textbf{arrow1} enumerates the Hamiltonian cycles of $F$ and searches for a matching that meets all of them.
+  Two sound quick-rejection rules apply: a vertex of degree less than $2$, or a vertex with three neighbours of
+  degree $2$. Option \texttt{-c} adds a certificate prefilter (a concrete matching after which one of these rules
+  applies) and otherwise falls through to the unchanged full search.
+  \item \textbf{arrow2} enumerates all maximal matchings $M$ and tests $F-M$ for Hamiltonicity by backtracking.
+  \item \textbf{verify\_mrh} is an independent lazy hitting-set branching search with memoization and no
+  prefilters.
+  \item \textbf{Forcing} enumerates maximal matchings and runs unit propagation on $F-M$ (degree $<2$, forced edges
+  at degree-$2$ vertices, more than two forced edges at a vertex, deletion of edges at saturated vertices, short
+  forced cycles). A contradiction proves that $F$ is not MRH. The test is sound but is not a decision procedure.
+  \item \textbf{All-matchings checkers}, written by the reviewer from the definition, enumerate every matching,
+  including non-maximal ones, and test Hamiltonicity by Held--Karp dynamic programming~\cite{HeldKarp1962}.
+  Further independent checks used C and Python Held--Karp and C backtracking implementations and a SAT encoding.
+  \item For gadgets, robustness was checked by exhaustive enumeration of matchings with Hamiltonian-path search, by
+  two independent programs and by the reviewer.
+\end{itemize}
+
+\subsection*{Cross-validation}
+\begin{itemize}
+  \item arrow1 and arrow2 return identical sets of extremal graphs for $n\le 12$, with the counts
+  $10,16,2,4,8$ for $n=8,\dots,12$ as in~\cite{CymanDzido2020}.
+  \item verify\_mrh agrees with arrow2 on all graphs from \texttt{geng -c -d3} for six classes. The MRH counts
+  are $10$, $16$, $0$, $2$, $0$ and $4$ for $(n,m)=(8,15)$, $(9,17)$, $(10,17)$, $(10,18)$, $(11,19)$ and
+  $(11,20)$, out of $309$, $3978$, $3478$, $18{,}653$, $50{,}575$ and $302{,}854$ graphs, respectively.
+  \item The \texttt{-c} prefilter of arrow1 gives MRH counts identical to plain arrow1 on eight $(n,m)$ classes
+  with $4\le n\le 11$.
+  \item Negative controls: for $10\le n\le 22$ every single-edge deletion of the $(2n-2)$-edge construction is
+  rejected by three programs, and every single-edge deletion of the witnesses for $n=13,15,17,18$ is rejected.
+  \item The gadget-cycle witnesses for $18\le n\le 25$ were checked by four programs; those for $10\le n\le 30$ of the
+  $(2n-2)$-family by three.
+\end{itemize}
+
+\subsection*{Tools}
+Graph generation used nauty~2.8.9 (\texttt{geng})~\cite{McKayPiperno2014}. Without the \texttt{-x}/\texttt{-X}
+options, \texttt{res/mod} splitting partitions the generated class, and per-part counts were summed and compared
+with \texttt{geng -u}. C programs were compiled with \texttt{gcc} ($-$O3). SAT solving used CaDiCaL~3.1.0, with
+proofs checked by drat-trim and cake\_lpr. SHA-256 hashes of every CNF and proof file are recorded.
+
+\subsection*{Data and code}
+All programs, generator commands, graph6 files of every witness (including the $n=24$ graph of
+Table~\ref{tab:witness}), logs, SAT encodings with proof hashes, and the Lean development will be available at
+\TODO{repository URL TBD}.
+
+% ===========================================================================
+\section{Open problems}\label{sec:open}
+
+\begin{problem}\label{prob:values}
+Determine $a(16)\in[27,30]$ and $a(17)\in[29,31]$. In particular, is $a(16)=30=2\cdot 16-2$, and is $n=17$ the
+smallest $n\ge 10$ with $a(n)<2n-2$?
+\end{problem}
+
+\begin{problem}
+Determine $\lim a(n)/n$, if it exists. Theorem~\ref{thm:window} gives $\frac53\le\liminf\le\limsup\le\frac{20}{11}$.
+\end{problem}
+
+Conjecture~\ref{conj:S} would raise the lower constant to $7/4$. Conjecture~\ref{conj:B} would mean that
+two-terminal gadget cycles cannot beat $9/5$. A gadget with $17$ vertices and $29$ edges, if it exists, would give
+cycle constant $29/16<20/11$. Gadgets with three or four terminals, or MRH graphs that are not gadget cycles, might
+do better.
+
+\begin{problem}
+Prove or disprove Conjectures~\ref{conj:S}, \ref{conj:Sprime} and~\ref{conj:B}.
+\end{problem}
+
+% ===========================================================================
+\section*{Acknowledgments}
+The constructions, proofs, computations and Lean formalization in this paper were produced with Grok Bot, an AI
+agent system, under the author's direction. This includes the independent reviews of each proof and computation
+described above. This research received no external funding.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}

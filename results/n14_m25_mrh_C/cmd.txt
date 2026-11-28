@@ -1,0 +1,1 @@
+geng -C -d3 -q 14 25:25 RES/256 | mrh   (RES=0..255, 2 parallel; nauty 2.8.9)

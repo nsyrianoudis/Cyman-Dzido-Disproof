@@ -1,0 +1,6 @@
+finished Fri Nov 27 18:42:29 EST 2026
+arrow2: read 6681083, lowdeg 0, ARROW 0, maximal-matchings-checked 7056249
+arrow2: read 5551459, lowdeg 0, ARROW 0, maximal-matchings-checked 5850684
+arrow2: read 5129672, lowdeg 0, ARROW 0, maximal-matchings-checked 5496763
+TOTAL read 17362214 ARROW 0
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  results/n13_m23_arrow2/arrow.g6

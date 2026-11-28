@@ -1,0 +1,5 @@
+n=13 m=23 J=7 wall=82s
+geng total generated: 17234985
+arrow1 read 17234985 noHC 223548 ARROW 0
+arrow2 read 17234985 ARROW 0
+AGREE: 0 MRH graphs

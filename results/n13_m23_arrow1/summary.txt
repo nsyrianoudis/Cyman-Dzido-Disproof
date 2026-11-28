@@ -1,0 +1,6 @@
+finished Fri Nov 27 18:42:21 EST 2026
+arrow1: read 6681083, filtered 0, noHC 127687, ARROW 0, maxcycles 96, nodes 21281608
+arrow1: read 5551459, filtered 0, noHC 126226, ARROW 0, maxcycles 96, nodes 16820891
+arrow1: read 5129672, filtered 0, noHC 96864, ARROW 0, maxcycles 96, nodes 16543164
+TOTAL read 17362214 ARROW 0
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  results/n13_m23_arrow1/arrow.g6

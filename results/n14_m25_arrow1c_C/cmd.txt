@@ -1,0 +1,1 @@
+geng -C -d3 14 25:25 i/4 | arrow1c -c   (i=0..3)  started Fri Nov 27 19:22:50 EST 2026

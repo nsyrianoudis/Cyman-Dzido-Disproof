@@ -1,0 +1,16 @@
+# Robust gadgets used in the paper, as graph6, with terminals and a short description.
+# Vertex labels are 0-based and match the edge lists below (gadget G12 matches the paper).
+#
+# gadget_A.g6  n=7  m=11  terminals (0, 6)
+#   vertices: a1=0, a2=1, a3=2, y1=3, y2=4, y3=5, t=6
+#   edges: all 9 edges of K_{3,3} on {0,1,2} x {3,4,5}, plus 6-4 and 6-5
+#
+# gadget_B.g6  n=8  m=13  terminals (6, 7)
+#   vertices: x0=0, x1=1, x2=2, y5=3, y6=4, y7=5, s=6, t=7
+#   edges: all 9 edges of K_{3,3} on {0,1,2} x {3,4,5}, plus 6-0, 6-1, 7-4, 7-5
+#   (The Lean development relabels 0 <-> 6 so that the terminals become (0, 7);
+#   the graph is the same.)
+#
+# gadget_G12.g6  n=12  m=20  terminals (5, 6)    graph6 K??EFB_f@wN?
+#   edges as in the paper, Section 3: 06,16,07,17,27,08,18,28,09,39,49,59,
+#   2-10, 3-10, 4-10, 5-10, 1-11, 2-11, 3-11, 4-11.

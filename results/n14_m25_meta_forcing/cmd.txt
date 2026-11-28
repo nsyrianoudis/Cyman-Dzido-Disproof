@@ -1,0 +1,1 @@
+for i in 0..5: geng -C -d3 14 25:25 $i/6 | forcing ; then killcount and arrow2 on survivors

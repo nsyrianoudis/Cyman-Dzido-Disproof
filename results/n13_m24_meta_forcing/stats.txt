@@ -1,0 +1,5 @@
+n=13 m=24 wall=69s
+generated 122326826
+forcing read 122326826 no-certificate 3922
+killcount MRH among no-cert: 3
+arrow2 MRH among no-cert: 3
