@@ -884,8 +884,10 @@ components are \texttt{geng} and the graph6 format.
 The hitting-set decider is a third implementation in the same family as arrow1. By Lemma~\ref{lem:mono},
 $a(15)=28$. We describe $a(15)=28$ as computationally established by two independent exhaustive searches.
 
-For $a(14)$, a further forcing run logged a certificate for every one of the $382{,}262{,}162$ graphs, in six
-shards, with an empty no-certificate file in each shard. An independent verifier replayed all
+For $a(14)$, a further forcing run logged a certificate for every one of the $382{,}262{,}162$ graphs in the
+complete output of \texttt{geng -C -d3 14 25:25}, in six shards, with an empty no-certificate file in each shard.
+These are all $2$-connected graphs on $14$ vertices with $25$ edges and minimum degree at least $3$; the two
+prunings are justified by Lemma~\ref{lem:basic}(L1) and~(L2). An independent verifier replayed all
 $382{,}262{,}162$ certificates, reported $0$ failures, checked that each shard's graph6 stream matches the
 SHA-256 recorded in the manifest, and exited with status $0$ on the run directory. The SHA-256 hashes of the
 verifier and of the certificate generator match the versions that the reviewer rebuilt from source and
