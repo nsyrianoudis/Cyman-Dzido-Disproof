@@ -437,7 +437,7 @@ $\Cyc(G_{12},A)$ & 17 & 31 & $2n-3$ & \verb|PI??@owhc[Bo????G?]?Eo?o| \\
 $\Cyc(A,A,A)$    & 18 & 33 & $2n-3$ & \verb|Q?A]uo??A@kEWK????@?Bg?Y_@_| \\
 $\Cyc(A,A,B)$    & 19 & 35 & $2n-3$ & \verb|R?A]uo??A@kEWKG?C??????]?@s?B_| \\
 $\Cyc(G_{12},G_{12})$ & 22 & 40 & $2n-4$ & \verb|UI??@owhc[Bo_?_??????????B_?FA?Cp??w??]?| \\
-$\Cyc(A,A,A,A)$  & 24 & 44 & $2n-4$ & see data repository \\
+$\Cyc(A,A,A,A)$  & 24 & 44 & $2n-4$ & \verb|W??C]ZK???GBWEWE?????G?Ko?p_@_??????C??[_?BQ??K| \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -656,17 +656,35 @@ Conjecture~\ref{conj:Sprime} implies Conjecture~\ref{conj:S}: $s-1\le\nu(B_S)\le
 $\defi=0$ on cycles of copies of $A$, and the same exhaustive enumeration, restricted to structures with
 $\defi\ge 2$, verifies it for all $n\le 14$.
 
-The second conjecture concerns gadgets. Let $b(k)$ be the minimum number of edges of a robust gadget on $k$
-vertices. (A robust gadget automatically has interior degrees at least $3$ and terminal degrees at least $2$.)
+The second conjecture concerns gadgets. No robust gadget exists on $k\le 4$ vertices. For $k\ge 5$, let $b(k)$
+be the minimum number of edges of a robust gadget on $k$ vertices. (A robust gadget automatically has interior
+degrees at least $3$ and terminal degrees at least $2$.)
 
 \begin{conjecture}\label{conj:B}
-$b(k)=\lceil(9k-8)/5\rceil$ for every $k\ge 5$.
+$b(k)\ge\lceil(9k-8)/5\rceil$ for every $k\ge 5$.
 \end{conjecture}
 
-Computer searches (exhaustive generation with a sound path-forcing filter, then an exact robustness test) give
-$b(k)=\lceil(9k-8)/5\rceil$ for $5\le k\le 14$: $b=8,10,11,13,15,17,19,20,22,24$. These searches have not been
-independently repeated. Gadget $A$ is the unique minimum gadget for $k=7$, and $G_{12}$ is the unique one for
-$k=12$. By Theorem~\ref{thm:T}, a cycle of $r$ copies of a gadget with $k$ vertices and $e$ edges is MRH with
+Computer searches give $b(k)=\lceil(9k-8)/5\rceil$ for $5\le k\le 14$, with values $8$, $10$, $11$, $13$, $15$, $17$, $19$, $20$, $22$ and $24$.
+Each search is an exhaustive generation with a sound path-forcing filter, followed by an exact robustness test.
+For $5\le k\le 13$ the reviewer independently recomputed the minima with separately written code (generation
+plus a Held--Karp robustness test), and every intermediate count agreed. For $k=13$ this covered all graphs with
+$21$ edges, but only the graphs of minimum degree at least $3$ with $22$ edges. The lower bound $b(14)\ge 24$
+rests on a single unlogged run. The matching $24$-edge gadget on $14$ vertices was verified independently.
+
+Known constructions (the minimum gadgets above and $15$-vertex and $16$-vertex gadgets built by series
+composition and ladder steps) attain $\lceil(9k-8)/5\rceil$ edges for every $5\le k\le 16$. Hence
+Conjecture~\ref{conj:B} would give equality there; equality is established by computation only for
+$5\le k\le 14$. At $k=17$ the best known gadget has $30$ edges, against the value $29$ of the formula, so equality
+at $k=17$ is open.
+
+Gadget $A$ is the unique minimum robust gadget for $k=7$, and $G_{12}$ is the unique one for $k=12$, each unique
+up to isomorphism of the graph together with its unordered terminal pair. As ordered terminal pairs, $A$ has two
+classes, $(a_1,t)$ and $(t,a_1)$, since no automorphism of $A$ swaps its terminals (their degrees are $3$ and $2$).
+$G_{12}$ has an automorphism swapping its terminals $5$ and $6$. In every gadget cycle in this paper the copies
+of $A$ are oriented consistently, as in the construction ($t$ of each copy glued to $a_1$ of the next). With mixed
+orientations, $\Cyc(A,A,A)$ is still MRH but is a different graph.
+
+By Theorem~\ref{thm:T}, a cycle of $r$ copies of a gadget with $k$ vertices and $e$ edges is MRH with
 $n=r(k-1)$ and $m=re$. So if $a(n)\ge cn$ for all large $n$, then $b(k)\ge c(k-1)$ for every $k$. Conversely,
 Conjecture~\ref{conj:B} would imply that gadget cycles cannot go below cycle constant $9/5$, but it would not bound
 $a(n)$, since MRH graphs need not be gadget cycles.
@@ -895,8 +913,7 @@ with \texttt{geng -u}. C programs were compiled with \texttt{gcc} ($-$O3). SAT s
 proofs checked by drat-trim and cake\_lpr. SHA-256 hashes of every CNF and proof file are recorded.
 
 \subsection*{Data and code}
-All programs, generator commands, graph6 files of every witness (including the $n=24$ graph of
-Table~\ref{tab:witness}), logs, SAT encodings with proof hashes, and the Lean development will be available at
+All programs, generator commands, graph6 files of every witness, logs, SAT encodings with proof hashes, and the Lean development will be available at
 \url{https://github.com/nsyrianoudis/Cyman-Dzido-Disproof}.
 
 % ===========================================================================
