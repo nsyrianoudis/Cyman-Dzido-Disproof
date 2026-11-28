@@ -14,3 +14,10 @@
 # gadget_G12.g6  n=12  m=20  terminals (5, 6)    graph6 K??EFB_f@wN?
 #   edges as in the paper, Section 3: 06,16,07,17,27,08,18,28,09,39,49,59,
 #   2-10, 3-10, 4-10, 5-10, 1-11, 2-11, 3-11, 4-11.
+#
+# n22_m73_S_counterexample.g6  n=22  m=73  degrees 3^12 11^10  (MRH)
+#   Counterexample to the unrestricted form of Conjectures S and S' (s=12 > (n+1)/2;
+#   Hall deficiency >= 2). Two disjoint copies of block11_m24.g6 (n=11, m=24, MRH) with all
+#   ten hubs (degree > 3 vertices) made pairwise adjacent (25 added edges). MRH checked over all
+#   382,624 maximal matchings by four independent enumerations. Not a gadget, and does not affect
+#   a(22) <= 40 (n22_m40_G12G12.g6). The sparse form (m <= 2n) of S is not affected.

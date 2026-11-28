@@ -87,7 +87,7 @@ Throughout, $n\ge 4$ and
 \[
   a(n):=\rs(P_3,C_n)=\min\{|E(F)| : |V(F)|=n,\ F\arrows(P_3,C_n)\}.
 \]
-This is OEIS sequence A391721~\cite{OEIS_A391721}. The values $a(3),\dots,a(6)=8,6,9,9$ were known
+This is OEIS sequence A391721~\cite{OEIS_A391721}. The values $a(3),\dots,a(6)=8,6,9,9$\footnote{For $n=3$ the definition uses $r(P_3,C_3)=5$, so $a(3)=8$ is a minimum over graphs on $5$ vertices; the displayed formula, with $|V(F)|=n$, is used only for $n\ge 4$.} were known
 earlier~\cite{FaudreeSchelp2002,Silaban2015}. Silaban, Baskoro and Uttunggadewa~\cite{Silaban2015} proved
 $\tfrac32 n+2\le a(n)\le 2n-1$ for even $n\ge 8$ (as quoted in~\cite{CymanDzido2020}). Cyman and
 Dzido~\cite{CymanDzido2020} proved $a(7)=13$, computed $a(8),\dots,a(12)=15,17,18,20,22$, and proved
@@ -114,7 +114,7 @@ The deficit $2n-2-a(n)$ is unbounded. Our second result places $a(n)$ in a linea
 \leavevmode
 \begin{enumerate}
   \item For every $n\ge 7$, $a(n)\ge\lceil 5n/3\rceil$.
-  \item For every $n\ge 50$, $a(n)\le\tfrac{20}{11}n+1$. The same bound holds for $n=17$, $18$, $22$, $23$, $24$,
+  \item For every $n\ge 50$, $a(n)\le\tfrac{20}{11}n+1$. The same bound holds for $n=17,\dots,24$ (for $n=19,20,21$ by Theorem~\ref{thm:main}),
         $28$, $29$, $30$, for $33\le n\le 36$, for $39\le n\le 42$ and for $44\le n\le 48$. Moreover, $a(11r)\le 20r$ for all
         $r\ge 2$.
 \end{enumerate}
@@ -149,7 +149,8 @@ Section~\ref{sec:comp}.
 Section~\ref{sec:prelim} sets up notation and the matching formulation. Section~\ref{sec:gadgets} introduces
 robust gadgets and the gluing theorem. Section~\ref{sec:disproof} proves Theorem~\ref{thm:main}, and
 Section~\ref{sec:window} proves the upper half of Theorem~\ref{thm:window}. Section~\ref{sec:lower} contains
-the structural lemmas, the lower bound, and conjectures toward a better lower bound.
+the structural lemmas, the lower bound, a counterexample showing the limits of degree-$3$ counting, and a
+conjecture for sparse MRH graphs.
 Section~\ref{sec:values} gives the exact values, Section~\ref{sec:lean} the formalization,
 Section~\ref{sec:comp} the computational methods, and Section~\ref{sec:open} open problems.
 
@@ -386,7 +387,8 @@ doubled edge, because neither $P_i$ is a single edge.
 For $r=2$, $\Cyc(G^{+k},G')$ is the graph obtained from $G$ by $k$ ladder steps followed by identifying the last
 layer with the terminals of $G'$. With the cyclic identification of the construction ($t$ of each copy of $A$
 glued to $a_1$ of the other), $\Cyc(A^{+k},A)$ is isomorphic to the ladder $F_n$ of \cite[Theorem~6]{CymanDzido2020}
-for every even $n=12+2k\ge 12$. At $n=12$, identifying $a_1$ with $a_1$ and $t$ with $t$ instead gives a different
+for even $n=12+2k$ with $12\le n\le 18$, as checked by an isomorphism test. We expect this for all even $n\ge 12$
+but have not proved it. Nothing in this paper depends on it. At $n=12$, identifying $a_1$ with $a_1$ and $t$ with $t$ instead gives a different
 $22$-edge MRH graph, with a vertex of degree~$6$.
 \end{remark}
 
@@ -482,7 +484,8 @@ Replacing eleven copies of $A$ by six copies of $G_{12}$ keeps $n$ and lowers $m
 $0\le s\le 10$; then $m\le\frac{20}{11}n+\frac{10}{11}<\frac{20}{11}n+1$. With $s=0$ we get $a(11r)\le 20r$ for
 $r\ge 2$. Since $\gcd(6,11)=1$, the largest integer not of the form $11r+6s$ with $r,s\ge 0$ is
 $11\cdot 6-11-6=49$. So every $n\ge 50$ has such a representation, and the reduced one has $r+s\ge 5$. The
-integers $n$ with $17\le n\le 49$ of the form $11r+6s$ ($r+s\ge 2$) are exactly those listed in the theorem.
+integers $n$ with $17\le n\le 49$ of the form $11r+6s$ ($r+s\ge 2$) are exactly those listed in the theorem other
+than $19$, $20$, $21$. For these three, $2n-3\le\frac{20}{11}n+1$, so the bound follows from Theorem~\ref{thm:main}.
 \end{proof}
 
 \begin{remark}\label{rem:gaps}
@@ -574,7 +577,8 @@ Count pairs $(w,u)$ with $u\in S$ and $wu\in E$. There are $3s$ of them, and by 
 $2n$. So $s\le 2n/3$, and by (L1), $2|E|=\sum_v\deg v\ge 3s+4(n-s)=4n-s\ge 10n/3$.
 \end{proof}
 
-For $n\ge 13$ this improves the bound $\frac32n+2$ of~\cite{Silaban2015}. Equality in Corollary~\ref{cor:53}
+For even $n\ge 14$ this improves the bound $\frac32n+2$ of~\cite{Silaban2015}, which is stated for even $n\ge 8$.
+At $n=12$ the two bounds coincide. For odd $n$ no lower bound of this type had been published. Equality in Corollary~\ref{cor:53}
 forces every vertex to have exactly two neighbours in $S$ and every vertex of $N$ to have degree $4$.
 
 \begin{lemma}[Forcible short cycle]\label{lem:C}
@@ -628,33 +632,71 @@ In Corollary~\ref{cor:Z1}, components with one or two vertices contribute $0$, a
 contributes $1$.
 \end{proof}
 
-\subsection{Conjectures toward a better lower bound}
+\subsection{Degree-$3$ counting: limits and a sparse conjecture}
 
-Corollary~\ref{cor:Z2} proves the following conjecture under restrictions on $F[S]$.
+Corollary~\ref{cor:Z2} gives $s\le(n+1)/2$ under restrictions on $F[S]$. This bound does not hold for all MRH
+graphs (Proposition~\ref{prop:cex22} below), so we conjecture it only for sparse MRH graphs. (An earlier version
+of this work conjectured it for all MRH graphs.)
 
 \begin{conjecture}\label{conj:S}
-Every MRH graph on $n\ge 7$ vertices has $s\le (n+1)/2$ vertices of degree $3$.
+Every MRH graph on $n\ge 7$ vertices with at most $2n$ edges has $s\le (n+1)/2$ vertices of degree $3$.
 \end{conjecture}
 
-Since $2|E|\ge 4n-s$, Conjecture~\ref{conj:S} would give $a(n)\ge\lceil(7n-1)/4\rceil$. It is tight for cycles of
-copies of $A$ ($s=n/2$) and for several MRH graphs with $n=11$ ($s=6$).
+An MRH graph with more than $2n$ edges already has more than $(7n-1)/4$ edges. An MRH graph with at most $2n$
+edges satisfies $2|E|\ge 4n-s$, so Conjecture~\ref{conj:S} would give $a(n)\ge\lceil(7n-1)/4\rceil$. The
+inequality $s\le(n+1)/2$ holds with equality for cycles of copies of $A$ ($s=n/2$ for even $n$) and for several MRH
+graphs with $n=11$ ($s=6$). All $11{,}895$ MRH graphs in our catalogue have at most $2n$ edges, and all of them
+satisfy it.
 
 \emph{Computational evidence.} By Lemma~\ref{lem:mono}, adding all edges inside $N$ to an MRH graph gives an MRH
-graph with the same $S$ and the same edges at $S$. It therefore suffices to show that no ``$S$-structure''
-completed by a clique on $N$ is MRH. Here an $S$-structure is a union of paths and cycles on $S$ with spokes into
-$N$, and each vertex of $N$ receives at most two spokes by Lemma~\ref{lem:lemmaA}. An exhaustive enumeration of
-all such structures with $\lfloor (n+1)/2\rfloor<s\le\lfloor 2n/3\rfloor$, followed by an exact MRH test, found
-no MRH completion for any $n\le 17$. So Conjecture~\ref{conj:S} holds for all $n\le 17$.
+graph with the same $S$ and the same edges at $S$. So it suffices to show that no ``$S$-structure'' completed by
+a clique on $N$ is MRH. Here an $S$-structure is a union of paths and cycles on $S$ with spokes into $N$, and each
+vertex of $N$ receives at most two spokes by Lemma~\ref{lem:lemmaA}. We exhaustively enumerated all such structures
+with $\lfloor (n+1)/2\rfloor<s\le\lfloor 2n/3\rfloor$ and tested each completion exactly for MRH. No completion was
+MRH for any $n\le 17$. So for $n\le 17$ the bound $s\le(n+1)/2$ holds for every MRH graph, whatever its number of
+edges, and in particular Conjecture~\ref{conj:S} holds for $n\le 17$. This reduction does not carry over to the
+sparse form beyond $n\le 17$. Adding edges preserves MRH but can violate $|E|\le 2n$, so a dense completion
+says nothing about sparse graphs. For $n\ge 18$ we have no exhaustive evidence for Conjecture~\ref{conj:S}.
+The same reduction, restricted to structures in which $F[S]$ is a union of paths, finds no violation of
+$s\le(n+1)/2$ for $18\le n\le 21$. That search does not cover cycles of length at least $5$ in $F[S]$.
+
+\begin{proposition}\label{prop:cex22}
+There is an MRH graph with $n=22$, $73$ edges and $s=12>(n+1)/2$. Thus the bound $s\le(n+1)/2$ fails without the
+hypothesis $|E|\le 2n$.
+\end{proposition}
+
+The graph is
+\begin{center}
+\verb|UgCG?C@???_@g?g?h?WgFD?{AbwDFwAV{?V~?D~w|
+\end{center}
+with degree sequence $3^{12}\,11^{10}$. Let $K$ be the $11$-vertex MRH graph \verb|JgCLDDJDwn_| with $24$ edges.
+In $K$, the degree-$3$ vertices form two paths on $3$ vertices. The two ends of each path share two neighbours
+outside the path (its hubs), the two path centres share their third neighbour, and the five hubs form a $K_5$.
+The graph of Proposition~\ref{prop:cex22} consists of two disjoint copies of $K$ with all ten hubs made pairwise
+adjacent. The MRH property was checked by exhaustive maximal-matching enumeration. Lemma~\ref{lem:mono} shows it
+suffices to check all $382{,}624$ maximal matchings $M$, and $F-M$ was found to be Hamiltonian for each one. Five
+independently written programs agree, and they use at least three different matching-enumeration algorithms. One
+of them writes an explicit Hamiltonian cycle of $F-M$ for every maximal matching $M$. Two separate verifiers,
+each with its own enumeration, check every one of these cycles. In the search with $F[S]$ a union of paths, the
+first violation occurs at $n=22$: four paths on $3$ vertices, giving three MRH completions, all isomorphic to
+this graph. So for $F[S]$ a union of paths, $n=22$ is the smallest order of a counterexample. Other path
+structures at $n=22$ had not all been decided at the time of writing. Greedy deletion of hub--hub edges keeps
+the graph MRH down to $48$ edges, still more than $2n=44$. So it does not contradict Conjecture~\ref{conj:S}, nor
+the bound $a(n)\ge\lceil(7n-1)/4\rceil$, and it does not affect $a(22)$, which is at most $40$ by
+$\Cyc(G_{12},G_{12})$.
 
 Let $B_S$ be the bipartite graph of edges between $S$ and $N$, and $\defi(B_S)=s-\nu(B_S)$ its Hall deficiency.
 
 \begin{conjecture}\label{conj:Sprime}
-Every MRH graph on $n\ge 7$ vertices satisfies $\defi(B_S)\le 1$.
+Every MRH graph on $n\ge 7$ vertices with at most $2n$ edges satisfies $\defi(B_S)\le 1$.
 \end{conjecture}
 
-Conjecture~\ref{conj:Sprime} implies Conjecture~\ref{conj:S}: $s-1\le\nu(B_S)\le|N|=n-s$. It holds with
-$\defi=0$ on cycles of copies of $A$, and the same exhaustive enumeration, restricted to structures with
-$\defi\ge 2$, verifies it for all $n\le 14$.
+Conjecture~\ref{conj:Sprime} implies Conjecture~\ref{conj:S}, because $s-1\le\nu(B_S)\le|N|=n-s$. Without the
+hypothesis $|E|\le 2n$ the statement is false. The graph of Proposition~\ref{prop:cex22} has $|N|=10$, so
+$\defi(B_S)\ge s-|N|=2$. The inequality $\defi(B_S)\le 1$ holds with $\defi=0$ on cycles of copies of $A$. The
+same exhaustive enumeration, restricted to structures with $\defi\ge 2$, finds no MRH graph with $\defi(B_S)\ge 2$
+for $n\le 14$, whatever the number of edges. So Conjecture~\ref{conj:Sprime} holds for $n\le 14$. For larger $n$
+we have no exhaustive evidence for it.
 
 The second conjecture concerns gadgets. No robust gadget exists on $k\le 4$ vertices. For $k\ge 5$, let $b(k)$
 be the minimum number of edges of a robust gadget on $k$ vertices. (A robust gadget automatically has interior
@@ -664,7 +706,7 @@ degrees at least $3$ and terminal degrees at least $2$.)
 $b(k)\ge\lceil(9k-8)/5\rceil$ for every $k\ge 5$.
 \end{conjecture}
 
-Computer searches give $b(k)=\lceil(9k-8)/5\rceil$ for $5\le k\le 14$, with values $8$, $10$, $11$, $13$, $15$, $17$, $19$, $20$, $22$ and $24$.
+Computer searches give $b(k)=\lceil(9k-8)/5\rceil$ for $5\le k\le 14$ ($k=14$ from a single unlogged run), with values $8$, $10$, $11$, $13$, $15$, $17$, $19$, $20$, $22$ and $24$.
 Each search is an exhaustive generation with a sound path-forcing filter, followed by an exact robustness test.
 For $5\le k\le 13$ the reviewer independently recomputed the minima with separately written code (generation
 plus a Held--Karp robustness test), and every intermediate count agreed. For $k=13$ this covered all graphs with
@@ -673,8 +715,9 @@ rests on a single unlogged run. The matching $24$-edge gadget on $14$ vertices w
 
 Known constructions (the minimum gadgets above and $15$-vertex and $16$-vertex gadgets built by series
 composition and ladder steps) attain $\lceil(9k-8)/5\rceil$ edges for every $5\le k\le 16$. Hence
-Conjecture~\ref{conj:B} would give equality there; equality is established by computation only for
-$5\le k\le 14$. At $k=17$ the best known gadget has $30$ edges, against the value $29$ of the formula, so equality
+Conjecture~\ref{conj:B} would give equality there. Equality is established by independently repeated
+computation for $5\le k\le 12$. For $k=13$ the lower bound $b(13)\ge 22$ was independently recomputed. For
+$k=14$ the lower bound rests on a single unlogged run. At $k=17$ the best known gadget has $30$ edges, against the value $29$ of the formula, so equality
 at $k=17$ is open.
 
 Gadget $A$ is the unique minimum robust gadget for $k=7$, and $G_{12}$ is the unique one for $k=12$, each unique
@@ -756,7 +799,11 @@ outside the formal proof:
   \item the WLOG steps (C) and (D), which the reviewer validated by brute-force tests (exhaustive for $K_7$, sampled for
   $K_8$ and $K_9$) but not formally;
   \item the choice of the family $\mathcal{M}$;
-  \item the reduction from $\rs(P_3,C_n)$ to $n$-vertex graphs, which uses $r(P_3,C_n)=n$~\cite{FLPS1974}.
+  \item the reduction from $\rs(P_3,C_n)$ to $n$-vertex graphs, which uses $r(P_3,C_n)=n$~\cite{FLPS1974};
+  \item the correctness of the encoder, that is, that every clause is implied by MRH under (C) and (D). This was
+  established by review and tests. For $n=10,11$ the CNFs regenerate byte-identically from the stored matching
+  family. For $n=12$ every base and $2$-factor clause regenerates, and every one of the $2198$ added clauses is a
+  valid subtour cut. The encodings were also brute-force tested on small complete graphs.
 \end{itemize}
 
 As a completeness test, the final CNFs, with the cardinality constraint removed and the edge variables fixed to a
@@ -801,11 +848,13 @@ $13$ vertices, $23$ edges and minimum degree at least $3$: $17{,}362{,}214$ grap
 independent \texttt{geng -u} run. Two deciders based on different algorithms (Section~\ref{sec:comp}) found no MRH
 graph among them. An independent re-run of both deciders, with a different partition of the generator output,
 reported the same total, $0$ MRH graphs, and identical aggregate search statistics. On the $2$-connected class
-(\texttt{geng -C -d3}, $17{,}234{,}985$ graphs), two further methods also found no MRH graph. Hence $a(13)=24$.
+(\texttt{geng -C -d3}, $17{,}234{,}985$ graphs), two further methods, the hitting-set decider and the forcing
+test, also found no MRH graph. These two runs were not separately reviewed. Hence $a(13)=24$.
 This is a computational result: the runs do not produce per-graph certificates, and the evidence is the agreement
 of independent complete runs, so we describe $a(13)=24$ as computationally established by two independent
 exhaustive searches. A separate SAT search with the encoding above (the $2$-factor variant) also returned UNSAT
-for $n=13$, $m=23$; its DRAT/LRAT proof had not been checked at the time of writing, and we do not rely on it.
+for $n=13$, $m=23$. No proof was produced for it (the proof run was stopped), so that UNSAT answer is the solver's
+output, not a certificate, and we do not rely on it.
 
 \subsection*{$n=14$ and $n=15$}
 The upper bounds are $\Cyc(A^{+1},A)$ for $n=14$, with $26$ edges (a witness is \verb|MFz_[EA????J?]?]?|), and
@@ -827,6 +876,8 @@ edges, generated by \texttt{geng -C -d3} (nauty~2.8.9). No prefilter based on Le
   are not Hamiltonian and the other $377{,}573{,}353$ are each rejected by an explicit matching.
 \end{itemize}
 The forcing test does not enumerate Hamiltonian cycles, so it belongs to a different algorithm family from arrow1.
+Arrow1 with \texttt{-c} and the forcing test share no Hamiltonicity routine or matching search; their only shared
+components are \texttt{geng} and the graph6 format.
 The hitting-set decider is a third implementation in the same family as arrow1. By Lemma~\ref{lem:mono}, it
 follows that $a(14)=26$ and $a(15)=28$. Like $a(13)$, both values are computationally established by independent
 exhaustive searches: three for $n=14$ and two for $n=15$.
@@ -911,8 +962,16 @@ rebuilt the Lean witness graphs from the certificate edge lists and checked them
 \subsection*{What is not formalized}
 The definition of $\rs(P_3,C_n)$ requires $|V(F)|=r(P_3,C_n)$. The formalization fixes $|V(F)|=n$. The equality
 $r(P_3,C_n)=n$ for $n\ge 4$ is cited from~\cite{FLPS1974} (\cite[Theorem~2]{CymanDzido2020}) and is not formalized.
-Lemmas~\ref{lem:L3}--\ref{lem:L5}, \ref{lem:C}, \ref{lem:Z} and Corollaries~\ref{cor:Z1}--\ref{cor:Z2} are checked on
-paper only, and the exact values of Section~\ref{sec:values} are computational.
+The following are checked on paper only:
+\begin{itemize}
+  \item the ladder step (Lemma~\ref{lem:ladder}) and Corollary~\ref{cor:2n-2} ($a(n)\le 2n-2$, including odd $n\ge 13$);
+  \item Theorem~\ref{thm:window}(2) and Remark~\ref{rem:gaps};
+  \item Lemmas~\ref{lem:L3}--\ref{lem:L5}, \ref{lem:C} and~\ref{lem:Z}, Corollaries~\ref{cor:Z1}--\ref{cor:Z2},
+  and Proposition~\ref{prop:cex22}, which is computational;
+  \item the hand proofs of Lemmas~\ref{lem:K}--\ref{lem:B}. Lean proves that $A$, $B$ and $G_{12}$ are robust by
+  checking every matching, not by these arguments.
+\end{itemize}
+The exact values of Section~\ref{sec:values} are computational.
 
 % ===========================================================================
 \section{Computational methods and reproducibility}\label{sec:comp}
@@ -977,13 +1036,17 @@ smallest $n\ge 10$ with $a(n)<2n-2$?
 Determine $\lim a(n)/n$, if it exists. Theorem~\ref{thm:window} gives $\frac53\le\liminf\le\limsup\le\frac{20}{11}$.
 \end{problem}
 
-Conjecture~\ref{conj:S} would raise the lower constant to $7/4$. Conjecture~\ref{conj:B} would mean that
+Conjecture~\ref{conj:S}, the sparse form (restricted to $|E|\le 2n$), would raise the lower constant to $7/4$.
+Proposition~\ref{prop:cex22} rules out any route through $s\le(n+1)/2$ for all MRH graphs. A degree count that
+ignores sparsity and forbids only components of $F[S]$ with more than $3$ vertices gives at most $s\le 6n/11$,
+that is, $|E|\ge 19n/11$. Two copies of $K$, as in Proposition~\ref{prop:cex22}, attain $s/n=6/11$; whether
+$r\ge 3$ copies, joined in the same way, stay MRH is untested. Conjecture~\ref{conj:B} would mean that
 two-terminal gadget cycles cannot beat $9/5$. A gadget with $17$ vertices and $29$ edges, if it exists, would give
 cycle constant $29/16<20/11$. Gadgets with three or four terminals, or MRH graphs that are not gadget cycles, might
 do better.
 
 \begin{problem}
-Prove or disprove Conjectures~\ref{conj:S}, \ref{conj:Sprime} and~\ref{conj:B}.
+Prove or disprove the sparse Conjectures~\ref{conj:S} and~\ref{conj:Sprime}, and Conjecture~\ref{conj:B}.
 \end{problem}
 
 % ===========================================================================

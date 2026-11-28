@@ -85,3 +85,7 @@ C14=glue([ladder(A,'a1','t',1),(A,'a1','t')]); C15=glue([ladder(A,'a1','t',1),(B
 for name,G,g6 in [('n14',C14,b'MFz_[EA????J?]?]?'),('n14b',C14,b'MIa@_WKK?C_LOd_Y_'),('n15',C15,b'N]KoWWROA????F_FOB_'),('n13',C13,b'L]KqY@???BoM_[')]:
     W=nx.from_graph6_bytes(g6)
     print(name, G.number_of_nodes(), G.number_of_edges(), W.number_of_nodes(), W.number_of_edges(), 'iso:', nx.is_isomorphic(G,W))
+
+# n=22 counterexample to the unrestricted Conjectures S, S' (structure only; pass a certificate file to check_cex22.py for MRH)
+import subprocess, os
+print(subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),'check_cex22.py')],capture_output=True,text=True).stdout.strip())

@@ -51,6 +51,7 @@ Nauty, Lean/Mathlib, CaDiCaL, drat-trim and cake_lpr are *not* bundled; they are
 | \(a(13)=24\) | `checkers/arrow1.c`, `arrow2.c`, `experiments/mrh.c`, `forcing/forcing.c` | `results/n13_m23_*` (0 MRH among the 2-connected \(\delta\ge 3\) graphs with 23 edges; 17,234,985 such graphs) and `results/n13_m24_*` (3 MRH graphs with 24 edges); witnesses in `witnesses/n13_m24.g6` |
 | \(a(14)=26\) | `arrow1 -c`, `forcing`, `experiments/mrh.c`: three independent implementations (two algorithm families) | `results/n14_m25_*` (0 MRH among 382,262,162 graphs with 25 edges); upper bound `witnesses/n14_m26_ladder.g6` |
 | \(a(15)=28\) | `forcing` and `arrow1 -c`, two independent methods (two algorithm families), same `geng` universe | `results/n15_m27_*` (0 MRH among 9,346,574,203 graphs with 27 edges); upper bound `witnesses/n15_m28_odd.g6` |
+| Conjectures S, S′ hold only in the sparse form (\(m\le 2n\)); the unrestricted forms are false | Four independent maximal-matching enumerations (382,624 maximal matchings, each \(F-M\) Hamiltonian); structure check `paper/check_cex22.py` | `witnesses/n22_m73_S_counterexample.g6` (n=22, m=73, s=12), built from two copies of `witnesses/block11_m24.g6` |
 
 `#print axioms` output for the disproof development is in [`lean/axioms-disproof.txt`](lean/axioms-disproof.txt). The corresponding commands are in [`lean/PrintAxiomsDisproof.lean`](lean/PrintAxiomsDisproof.lean). Every listed theorem depends only on `propext`, `Classical.choice` and `Quot.sound`.
 
