@@ -114,8 +114,8 @@ The deficit $2n-2-a(n)$ is unbounded. Our second result places $a(n)$ in a linea
 \leavevmode
 \begin{enumerate}
   \item For every $n\ge 7$, $a(n)\ge\lceil 5n/3\rceil$.
-  \item For every $n\ge 50$, $a(n)\le\tfrac{20}{11}n+1$. The same bound holds for $n=17,18,22,23,24,28,29,30$,
-        for $33\le n\le 36$, for $39\le n\le 42$ and for $44\le n\le 48$. Moreover, $a(11r)\le 20r$ for all
+  \item For every $n\ge 50$, $a(n)\le\tfrac{20}{11}n+1$. The same bound holds for $n=17$, $18$, $22$, $23$, $24$,
+        $28$, $29$, $30$, for $33\le n\le 36$, for $39\le n\le 42$ and for $44\le n\le 48$. Moreover, $a(11r)\le 20r$ for all
         $r\ge 2$.
 \end{enumerate}
 Consequently $\tfrac53\le\liminf_{n\to\infty} a(n)/n\le\limsup_{n\to\infty} a(n)/n\le\tfrac{20}{11}$.
@@ -723,26 +723,75 @@ do not produce per-graph certificates (see the text).
 \end{table}
 
 \subsection*{$n=10,11,12$}
-These values were computed in~\cite{CymanDzido2020}. We confirm them with SAT proofs that were checked by
-proof checkers. The CNF has a
-variable for each edge of $K_n$ and encodes:
-(C) the cycle $0\,1\cdots(n-1)\,0$ is present, which loses no generality because MRH graphs are Hamiltonian;
-(D) a lexicographic leader constraint for the dihedral group of that cycle;
-(K) a sequential-counter bound $|E(F)|\le m$;
-(G) every vertex is incident to a chord ($\delta\ge 3$); and
-(H$_M$) for each matching $M$ in a family $\mathcal{M}$ of matchings of $K_n$, $F-M$ is Hamiltonian, encoded by
-vertex positions (for $n=10,11$) or by a $2$-factor with subtour-elimination cuts (for $n=12$).
+These values were computed in~\cite{CymanDzido2020}. We confirm them with SAT proofs that were checked by proof
+checkers. The CNF has a variable for each edge of $K_n$ and encodes the following.
+\begin{itemize}
+  \item[(C)] The cycle $0\,1\cdots(n-1)\,0$ is present. This loses no generality because MRH graphs are
+  Hamiltonian.
+  \item[(D)] A lexicographic leader constraint for the dihedral group of that cycle.
+  \item[(K)] A sequential-counter bound $|E(F)|\le m$.
+  \item[(G)] Every vertex is incident to a chord. This is a separate clause, valid because $\delta\ge 3$ is
+  necessary for MRH (L1); it is not implied by (C) and (K).
+  \item[(H$_M$)] For each matching $M$ in a family $\mathcal{M}$ of matchings of $K_n$, $F-M$ is Hamiltonian. This
+  is encoded by vertex positions for $n=10,11$, and by a $2$-factor with subtour-elimination cuts for $n=12$.
+\end{itemize}
 The family $\mathcal{M}$ was grown by counterexample-guided refinement, using an untrusted search for a matching
-meeting every Hamiltonian cycle of the current candidate. Soundness of UNSAT rests only on the final CNF and on
-the two WLOG steps (C) and (D). For $m=2n-3$ the CNFs ($6580$ variables and $90{,}597$ clauses for $n=10$;
-$18{,}887$ and $311{,}401$ for $n=11$; $138{,}528$ and $351{,}502$ for $n=12$) are unsatisfiable. CaDiCaL~3.1.0
-\cite{cadical} produced DRAT and LRAT proofs, checked by drat-trim~\cite{drattrim} and by the verified checker
-cake\_lpr~\cite{cakelpr}. As a completeness test, every known MRH graph on $n$ vertices (50 for $n=10$, 184 for
-$n=11$, and the 8 extremal graphs for $n=12$), dihedrally normalized, satisfies the final CNF once the cardinality
-constraint is removed. The SAT witnesses for $m=2n-2$ are isomorphic to known extremal graphs. Independently,
-exhaustive enumeration with two programs reproduces $a(n)$ and the numbers $10,16,2,4,8$ of extremal graphs for
-$n=8,\dots,12$ reported in~\cite{CymanDzido2020}. The WLOG steps (C) and (D) are outside the proof checked by the
-proof checkers.
+meeting every Hamiltonian cycle of the current candidate. Every clause of the final CNF is implied by
+``$F$ is MRH and labelled as in (C) and (D)''. Restricting to a finite family $\mathcal{M}$ only weakens the
+condition, so UNSAT remains sound whatever family is chosen. For $m=2n-3$ the CNFs are unsatisfiable: $6580$
+variables and $90{,}597$ clauses for $n=10$, $18{,}887$ and $311{,}401$ for $n=11$, and $138{,}528$ and $351{,}502$
+for $n=12$. CaDiCaL~3.1.0~\cite{cadical} produced DRAT and LRAT proofs, checked by drat-trim~\cite{drattrim} and
+by the verified checker cake\_lpr~\cite{cakelpr}.
+
+The reviewer replayed these checks independently. Drat-trim and cake\_lpr were rebuilt from source; the rebuilt
+cake\_lpr is bit-identical to the binary used originally. On the hashed files, both checkers again report
+VERIFIED for $n=10,11,12$ (and for an $n=8$ sanity instance). The CNFs for $n=10,11$ regenerate byte-identically
+from the encoder. Negative controls (truncated proofs, proofs applied to a satisfiable or mutilated CNF) are
+rejected. The uncompressed proofs were deleted after checking; Table~\ref{tab:sathash} lists the SHA-256 hashes
+of the CNFs and of the compressed proofs.
+
+\emph{What is formally checked.} Only the unsatisfiability of each CNF is formally checked. The following lie
+outside the formal proof:
+\begin{itemize}
+  \item the WLOG steps (C) and (D), which the reviewer validated by brute-force tests (exhaustive for $K_7$, sampled for
+  $K_8$ and $K_9$) but not formally;
+  \item the choice of the family $\mathcal{M}$;
+  \item the reduction from $\rs(P_3,C_n)$ to $n$-vertex graphs, which uses $r(P_3,C_n)=n$~\cite{FLPS1974}.
+\end{itemize}
+
+As a completeness test, the final CNFs, with the cardinality constraint removed and the edge variables fixed to a
+dihedrally normalized labelling, accept all of the following, with none excluded:
+\begin{itemize}
+  \item every MRH graph with $2n-1$ edges: $50$ graphs with $19$ edges for $n=10$, and $184$ graphs with $21$
+  edges for $n=11$;
+  \item separately, the $2$ extremal graphs ($18$ edges) for $n=10$ and the $4$ extremal graphs ($20$ edges) for
+  $n=11$;
+  \item the $8$ extremal graphs with $22$ edges for $n=12$.
+\end{itemize}
+The SAT witnesses for $m=2n-2$ are isomorphic to known extremal graphs. Independently, exhaustive enumeration
+with two programs reproduces $a(n)$ and the numbers $10,16,2,4,8$ of extremal graphs for $n=8,\dots,12$ reported
+in~\cite{CymanDzido2020}.
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{SHA-256 hashes of the SAT instances ($m=2n-3$) and of the gzip-compressed proofs.}\label{tab:sathash}
+\begin{tabular}{@{}ll@{}}
+\toprule
+file & SHA-256 \\
+\midrule
+\texttt{n10\_m17.cnf}      & \texttt{2f6a11ab164dabcfe52fac87bd0102ef76d52dd0aea60b6faf8cdcd8c4dae01a} \\
+\texttt{n10\_m17.drat.gz}  & \texttt{e4c648a3bdac2e18642095c586b84eb5839271e0140f5c9adf08a5fec010fc09} \\
+\texttt{n10\_m17.lrat.gz}  & \texttt{58c24d96ba515a6b88a322c1835346335e5a614d290ce7aa35ad042b8333cd5a} \\
+\texttt{n11\_m19.cnf}      & \texttt{3a7a2c8b95393cceec68317adfad1a952e5678f336156fc1becc0b7d8735d2d3} \\
+\texttt{n11\_m19.drat.gz}  & \texttt{5a7507bbeb2402f8873de992a0fa928e06c907ebea355a2a6c32413d0226724c} \\
+\texttt{n11\_m19.lrat.gz}  & \texttt{64fed618abd95b1824c89c3686051f54d4dcb3200b5506150dd443a77c911df5} \\
+\texttt{n12\_m21\_v2.cnf}     & \texttt{56454700ef3a6292539042bd6a0537d627cecafca0623fc3a34d68e55b15c737} \\
+\texttt{n12\_m21\_v2.drat.gz} & \texttt{1e7e59290842b75b09f9f58dfa23b4ef3b3a98f5bb4e1f8960f6d2462173afcc} \\
+\texttt{n12\_m21\_v2.lrat.gz} & \texttt{bfaddcf69c46d80ad658dc5827fe55f47411e286cf4aebac92e356db011e11ab} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection*{$n=13$}
 The upper bound $a(13)\le 24$ is $\Cyc(B,A)$ (Corollary~\ref{cor:2n-2}); a witness is

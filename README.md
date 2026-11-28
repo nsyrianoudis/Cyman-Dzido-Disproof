@@ -13,7 +13,7 @@ For \(n\ge 4\), the restricted size Ramsey number \(a(n)=r^*(P_3,C_n)\) is the m
 - **Disproof.** \(a(n)\le 2n-3\) for every \(n\ge 17\). The two smallest counterexamples are an explicit 17-vertex graph with 31 edges and an explicit 18-vertex graph with 33 edges (graph6 codes in [`witnesses/`](witnesses/)).
 - **Growth window.** \(\lceil 5n/3\rceil\le a(n)\) for every \(n\ge 7\), and \(a(n)\le\frac{20}{11}n+1\) for every \(n\ge 50\) (and for a list of smaller \(n\)). Thus \(\frac53\le\liminf a(n)/n\le\limsup a(n)/n\le\frac{20}{11}\).
 - **Odd upper bound.** \(a(n)\le 2n-2\) for every odd \(n\ge 13\), which had been open.
-- **Exact values.** \(a(10)=18\), \(a(11)=20\) and \(a(12)=22\): SAT proofs of the \(2n-3\) lower bound, checked by drat-trim (DRAT) and cake_lpr (LRAT). \(a(13)=24\), \(a(14)=26\) and \(a(15)=28\) are **computationally established by independent exhaustive searches**: two for \(n=13\) and \(n=15\), three implementations from two algorithm families for \(n=14\). All three were signed off by the project referee as "survives so far" (`reviews/a13.md` and `reviews/arrow1c-a14.md` §9 in the working tree). None of them is certified: the production runs produce no per-graph certificates. For \(n=14\) a certificate-logging forcing run has been generated, and its independent replay is in progress.
+- **Exact values.** \(a(10)=18\), \(a(11)=20\) and \(a(12)=22\): SAT proofs of the \(2n-3\) lower bound, checked by drat-trim (DRAT) and cake_lpr (LRAT), and independently replayed by the Referee with checkers rebuilt from source. Only UNSAT of each CNF is formally checked; see [Reproducing the SAT certificates](#reproducing-the-sat-certificates) for what lies outside. \(a(13)=24\), \(a(14)=26\) and \(a(15)=28\) are **computationally established by independent exhaustive searches**: two for \(n=13\) and \(n=15\), three implementations from two algorithm families for \(n=14\). All three were signed off by the project referee as "survives so far" (`reviews/a13.md` and `reviews/arrow1c-a14.md` §9 in the working tree). None of them is certified: the production runs produce no per-graph certificates. For \(n=14\) a certificate-logging forcing run has been generated, and its independent replay is in progress.
 - **Ranges.** \(a(16)\in[27,30]\) and \(a(17)\in[29,31]\).
 
 The upper bound \(a(n)\le 2n-3\) for \(n\ge 17\), the colouring \(\Leftrightarrow\) matching equivalence, and the lower bound \(\lceil 5n/3\rceil\) are formalized in Lean 4 with Mathlib, using only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. The one external input is \(r(P_3,C_n)=n\) (Faudree–Lawrence–Parsons–Schelp, 1974), which is cited and not formalized.
@@ -166,6 +166,28 @@ Recorded summaries, candidate counts and SHA-256 checksums of the (empty) “MRH
 ## Reproducing the SAT certificates
 
 The encoder is in `checkers/sat/` (`cegar.py` / `cegar2.py`). It needs Python 3, [PySAT](https://pysathq.github.io/) with a CaDiCaL backend, and `hitmatch.so` (`make` in `checkers/` builds it). Checking a stored proof needs CaDiCaL 3.1.0, [drat-trim](https://github.com/marijnheule/drat-trim) and [cake_lpr](https://github.com/tanyongkiam/cake_lpr) on `PATH` (or `$CADICAL`, `$DRATTRIM`, `$CAKELPR`).
+
+**What the encoding contains.** (C) the Hamiltonian cycle 0 1 … (n−1) 0 is present (WLOG, since MRH graphs are Hamiltonian); (D) a dihedral lex-leader constraint for that cycle (WLOG); (K) a sequential-counter bound |E| ≤ m; (G) every vertex is incident to a chord, i.e. δ ≥ 3. (G) is a genuine extra clause, valid because δ ≥ 3 is necessary for MRH; it is *not* implied by (C) and (K). (H_M) for each matching M in a finite family Ms, F − M is Hamiltonian. A finite family only weakens “for all M”, so UNSAT stays sound.
+
+**What is formally checked.** Only the unsatisfiability of each CNF is formally checked (drat-trim and the verified checker cake_lpr). Outside the formal proof are: the WLOG steps (C) and (D), which were validated by brute-force tests (exhaustive for K_7, sampled for K_8–K_9) but not formally; the choice of the matching family Ms; and the reduction to n-vertex graphs, which uses r(P3,C_n)=n (Theorem 2 of the paper; Faudree et al. 1974).
+
+**Independent replay.** The Referee rebuilt drat-trim and cake_lpr from source (the rebuilt cake_lpr is bit-identical to the binary used originally) and replayed the checks: both report VERIFIED for n=10, 11, 12 and for an n=8 sanity instance. The n=10 and n=11 CNFs regenerate byte-identically from the encoder, and negative controls (truncated proofs, proofs applied to a satisfiable or altered CNF) are rejected. The n=13 SAT run returned UNSAT but has no checked proof yet, so it is not relied on; a(13)=24 rests on exhaustive search.
+
+**Completeness test.** With the cardinality block removed and edge variables fixed to a dihedrally normalised labelling, the final CNFs accept: all 50 MRH graphs with 2n−1 = 19 edges at n=10 and all 184 with 21 edges at n=11; separately, the 2 extremal 18-edge graphs (n=10) and the 4 extremal 20-edge graphs (n=11); and the 8 extremal 22-edge graphs at n=12. None is excluded.
+
+**Hashes.** The uncompressed proofs were deleted after checking; only compressed copies remain. SHA-256 (verified by the Referee):
+
+| file | SHA-256 |
+|---|---|
+| `n10_m17.cnf` | `2f6a11ab164dabcfe52fac87bd0102ef76d52dd0aea60b6faf8cdcd8c4dae01a` |
+| `n10_m17.drat.gz` | `e4c648a3bdac2e18642095c586b84eb5839271e0140f5c9adf08a5fec010fc09` |
+| `n10_m17.lrat.gz` | `58c24d96ba515a6b88a322c1835346335e5a614d290ce7aa35ad042b8333cd5a` |
+| `n11_m19.cnf` | `3a7a2c8b95393cceec68317adfad1a952e5678f336156fc1becc0b7d8735d2d3` |
+| `n11_m19.drat.gz` | `5a7507bbeb2402f8873de992a0fa928e06c907ebea355a2a6c32413d0226724c` |
+| `n11_m19.lrat.gz` | `64fed618abd95b1824c89c3686051f54d4dcb3200b5506150dd443a77c911df5` |
+| `n12_m21_v2.cnf` | `56454700ef3a6292539042bd6a0537d627cecafca0623fc3a34d68e55b15c737` |
+| `n12_m21_v2.drat.gz` | `1e7e59290842b75b09f9f58dfa23b4ef3b3a98f5bb4e1f8960f6d2462173afcc` |
+| `n12_m21_v2.lrat.gz` | `bfaddcf69c46d80ad658dc5827fe55f47411e286cf4aebac92e356db011e11ab` |
 
 The n=10 DRAT and LRAT proofs are shipped, xz-compressed, in `certificates/`. To check them:
 
