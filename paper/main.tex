@@ -1,3 +1,4 @@
+\pdfoutput=1
 \documentclass[11pt]{amsart}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -46,7 +47,7 @@
 \address{Independent researcher}
 \email{nsyrianoudis@gmail.com}
 
-\subjclass[2020]{05C55, 05C45, 05C35}
+\subjclass[2020]{Primary 05C55; Secondary 05C45, 05C35, 05C70, 68V05, 68V15}
 \keywords{restricted size Ramsey number, Hamiltonian cycle, matching, path, cycle, formal verification}
 
 \date{\today}
@@ -59,11 +60,13 @@ $n$-vertex graph $F$ such that every red/blue colouring of $E(F)$ contains a red
 a blue $n$-cycle. Cyman and Dzido conjectured that $\rs(P_3,C_n)=2n-2$ for all $n\ge 10$. We show that
 $\rs(P_3,C_n)\le 2n-3$ for every $n\ge 17$, so the conjecture is false. The constructions glue small
 \emph{robust gadgets}, graphs that keep a Hamiltonian path between two fixed terminals after the deletion of
-any matching, around a cycle. A sparsest such gadget on $12$ vertices gives
+any matching, around a cycle. For $n\ge 18$ the proof is by hand; the case $n=17$ also uses a sparsest such
+gadget on $12$ vertices, whose robustness is verified by computer (exhaustive enumeration, and kernel evaluation
+in Lean). This gadget gives
 $\rs(P_3,C_n)\le \tfrac{20}{11}n+1$ for all $n\ge 50$, while a local structural argument gives
 $\rs(P_3,C_n)\ge\lceil 5n/3\rceil$ for all $n\ge 7$. We also prove $\rs(P_3,C_n)\le 2n-2$ for all odd
 $n\ge 13$, establish $\rs(P_3,C_n)=2n-2$ for $n=13$ and $n=15$ computationally by independent exhaustive
-searches, certify $a(14)=26$ by replayable per-graph forcing certificates checked by an independently tested
+searches, certify $\rs(P_3,C_{14})=26$ by replayable per-graph forcing certificates checked by an independently tested
 verifier, and confirm the values for $n=10,11,12$ with SAT proofs checked by drat-trim and the verified checker
 cake\_lpr. The upper bound $\rs(P_3,C_n)\le 2n-3$ for all $n\ge 17$,
 the equivalence between the colouring condition and the matching condition, and the lower bound
@@ -107,7 +110,10 @@ For every $n\ge 17$, $\rs(P_3,C_n)\le 2n-3$. In particular, Conjecture~\ref{conj
 
 The witnesses are explicit. For $n=17$ it is the graph on $17$ vertices with $31$ edges with graph6 code
 \verb|PI??@owhc[Bo????G?]?Eo?o|, and for $n=18$ it is the graph on $18$ vertices with $33$ edges with graph6
-code \verb|Q?A]uo??A@kEWK????@?Bg?Y_@_| (Section~\ref{sec:disproof}).
+code \verb|Q?A]uo??A@kEWK????@?Bg?Y_@_| (Section~\ref{sec:disproof}). For $n\ge 18$ the proof of
+Theorem~\ref{thm:main} is by hand. The case $n=17$, and the upper bound in Theorem~\ref{thm:window}(2), also use
+the robustness of a $12$-vertex gadget $G_{12}$ (Lemma~\ref{lem:G12}); this step is computer-assisted, verified by
+exhaustive enumeration of its $1315$ matchings and by kernel evaluation of a certificate in Lean.
 
 The deficit $2n-2-a(n)$ is unbounded. Our second result places $a(n)$ in a linear window.
 
@@ -794,7 +800,9 @@ cake\_lpr is bit-identical to the binary used originally. On the hashed files, b
 VERIFIED for $n=10,11,12$ (and for an $n=8$ sanity instance). The CNFs for $n=10,11$ regenerate byte-identically
 from the encoder. Negative controls (truncated proofs, proofs applied to a satisfiable or mutilated CNF) are
 rejected. The uncompressed proofs were deleted after checking; Table~\ref{tab:sathash} lists the SHA-256 hashes
-of the CNFs and of the compressed proofs.
+of the CNFs and of the compressed proofs. The CNFs are in the repository listed in Section~\ref{sec:comp}, and
+the six compressed proof files in the table are attached, under exactly these names, to its release
+\texttt{sat-proofs-v1}.
 
 \emph{What is formally checked.} Only the unsatisfiability of each CNF is formally checked. The following lie
 outside the formal proof:
@@ -1032,7 +1040,7 @@ with \texttt{geng -u}. C programs were compiled with \texttt{gcc} ($-$O3). SAT s
 proofs checked by drat-trim and cake\_lpr. SHA-256 hashes of every CNF and proof file are recorded.
 
 \subsection*{Data and code}
-All programs, generator commands, graph6 files of every witness, logs, SAT encodings with proof hashes, and the Lean development will be available at
+All programs, generator commands, graph6 files of every witness, logs, SAT encodings with proof hashes, and the Lean development are available at
 \url{https://github.com/nsyrianoudis/Cyman-Dzido-Disproof}.
 
 % ===========================================================================
@@ -1049,8 +1057,9 @@ Determine $\lim a(n)/n$, if it exists. Theorem~\ref{thm:window} gives $\frac53\l
 
 Conjecture~\ref{conj:S}, the sparse form (restricted to $|E|\le 2n$), would raise the lower constant to $7/4$.
 Proposition~\ref{prop:cex22} rules out any route through $s\le(n+1)/2$ for all MRH graphs. A degree count that
-ignores sparsity and forbids only components of $F[S]$ with more than $3$ vertices gives at most $s\le 6n/11$,
-that is, $|E|\ge 19n/11$. Two copies of $K$, as in Proposition~\ref{prop:cex22}, attain $s/n=6/11$; whether
+ignores sparsity and assumes only that every component of $F[S]$ is a path on at most $3$ vertices gives no more
+than $s\le 6n/11$, that is, $|E|\ge 19n/11$: then $F[S]$ has at most $2s/3$ edges, each vertex of $N$ has at most
+two neighbours in $S$ by Lemma~\ref{lem:lemmaA}, and so $3s-4s/3\le 2(n-s)$. Two copies of $K$, as in Proposition~\ref{prop:cex22}, attain $s/n=6/11$; whether
 $r\ge 3$ copies, joined in the same way, stay MRH is untested. Conjecture~\ref{conj:B} would mean that
 two-terminal gadget cycles cannot beat $9/5$. A gadget with $17$ vertices and $29$ edges, if it exists, would give
 cycle constant $29/16<20/11$. Gadgets with three or four terminals, or MRH graphs that are not gadget cycles, might
