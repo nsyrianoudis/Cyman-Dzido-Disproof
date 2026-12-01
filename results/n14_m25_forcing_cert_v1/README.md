@@ -19,8 +19,8 @@ included.
   Log in `VERIFY.log`: each shard `OK … failures 0`, graph6 SHA-256 matching the manifest;
   final line `verify_cert run-dir: OK shards 6 total 382262162 expected 382262162`, exit 0.
 - The SHA-256 values of `verify_cert.py` (`b2990db8…`) and `forcing_cert` (binary `7d24953a…`,
-  source `47b825ab…`) are those of the copies the project referee rebuilt and tamper-tested.
-  The referee did not re-run the replay itself; trust for the replay rests on this hash-pinned
+  source `47b825ab…`) are those of the copies the independent internal reviewer rebuilt and tamper-tested.
+  The reviewer did not re-run the replay itself; trust for the replay rests on this hash-pinned
   verifier and on `VERIFY.log`.
 
 Pinned SHA-256 (also in `MANIFEST.txt`):

@@ -13,7 +13,7 @@ For \(n\ge 4\), the restricted size Ramsey number \(a(n)=r^*(P_3,C_n)\) is the m
 - **Disproof.** \(a(n)\le 2n-3\) for every \(n\ge 17\). The two smallest counterexamples are an explicit 17-vertex graph with 31 edges and an explicit 18-vertex graph with 33 edges (graph6 codes in [`witnesses/`](witnesses/)).
 - **Growth window.** \(\lceil 5n/3\rceil\le a(n)\) for every \(n\ge 7\), and \(a(n)\le\frac{20}{11}n+1\) for every \(n\ge 50\) (and for a list of smaller \(n\)). Thus \(\frac53\le\liminf a(n)/n\le\limsup a(n)/n\le\frac{20}{11}\).
 - **Odd upper bound.** \(a(n)\le 2n-2\) for every odd \(n\ge 13\), which had been open.
-- **Exact values.** \(a(10)=18\), \(a(11)=20\) and \(a(12)=22\): SAT proofs of the \(2n-3\) lower bound, checked by drat-trim (DRAT) and cake_lpr (LRAT), and independently replayed by the Referee with checkers rebuilt from source. Only UNSAT of each CNF is formally checked; see [Reproducing the SAT certificates](#reproducing-the-sat-certificates) for what lies outside. \(a(13)=24\) and \(a(15)=28\) are **computationally established by independent exhaustive searches** (two each). \(a(14)=26\) is **certified**: a forcing run logged a replayable certificate for each of the 382,262,162 graphs (six shards, empty no-certificate files); an independent verifier replayed every certificate, reported 0 failures, checked that each shard's graph6 SHA-256 matches the manifest, and exited 0. The verifier and certificate-generator hashes match versions the project referee rebuilt and tamper-tested; the referee did not re-run the replay itself. See [`results/n14_m25_forcing_cert_v1/`](results/n14_m25_forcing_cert_v1/).
+- **Exact values.** \(a(10)=18\), \(a(11)=20\) and \(a(12)=22\): SAT proofs of the \(2n-3\) lower bound, checked by drat-trim (DRAT) and cake_lpr (LRAT), and independently replayed by an independent internal reviewer with checkers rebuilt from source. Only UNSAT of each CNF is formally checked; see [Reproducing the SAT certificates](#reproducing-the-sat-certificates) for what lies outside. \(a(13)=24\) and \(a(15)=28\) are **computationally established by independent exhaustive searches** (two each). \(a(14)=26\) is **certified**: a forcing run logged a replayable certificate for each of the 382,262,162 graphs (six shards, empty no-certificate files); an independent verifier replayed every certificate, reported 0 failures, checked that each shard's graph6 SHA-256 matches the manifest, and exited 0. The verifier and certificate-generator hashes match versions the independent internal reviewer rebuilt and tamper-tested; the reviewer did not re-run the replay itself. See [`results/n14_m25_forcing_cert_v1/`](results/n14_m25_forcing_cert_v1/).
 - **Ranges.** \(a(16)\in[27,30]\) and \(a(17)\in[29,31]\).
 
 The upper bound \(a(n)\le 2n-3\) for \(n\ge 17\), the colouring \(\Leftrightarrow\) matching equivalence, and the lower bound \(\lceil 5n/3\rceil\) are formalized in Lean 4 with Mathlib, using only the standard axioms `propext`, `Classical.choice` and `Quot.sound`. The one external input is \(r(P_3,C_n)=n\) (Faudree–Lawrence–Parsons–Schelp, 1974), which is cited and not formalized.
@@ -172,11 +172,11 @@ The encoder is in `checkers/sat/` (`cegar.py` / `cegar2.py`). It needs Python 3,
 
 **What is formally checked.** Only the unsatisfiability of each CNF is formally checked (drat-trim and the verified checker cake_lpr). Outside the formal proof are: the WLOG steps (C) and (D), which were validated by brute-force tests (exhaustive for K_7, sampled for K_8–K_9) but not formally; the choice of the matching family Ms; and the reduction to n-vertex graphs, which uses r(P3,C_n)=n (Theorem 2 of the paper; Faudree et al. 1974).
 
-**Independent replay.** The Referee rebuilt drat-trim and cake_lpr from source (the rebuilt cake_lpr is bit-identical to the binary used originally) and replayed the checks: both report VERIFIED for n=10, 11, 12 and for an n=8 sanity instance. The n=10 and n=11 CNFs regenerate byte-identically from the encoder, and negative controls (truncated proofs, proofs applied to a satisfiable or altered CNF) are rejected. The n=13 SAT run returned UNSAT but has no checked proof yet, so it is not relied on; a(13)=24 rests on exhaustive search.
+**Independent replay.** An independent internal reviewer rebuilt drat-trim and cake_lpr from source (the rebuilt cake_lpr is bit-identical to the binary used originally) and replayed the checks: both report VERIFIED for n=10, 11, 12 and for an n=8 sanity instance. The n=10 and n=11 CNFs regenerate byte-identically from the encoder, and negative controls (truncated proofs, proofs applied to a satisfiable or altered CNF) are rejected. The n=13 SAT run returned UNSAT but has no checked proof yet, so it is not relied on; a(13)=24 rests on exhaustive search.
 
 **Completeness test.** With the cardinality block removed and edge variables fixed to a dihedrally normalised labelling, the final CNFs accept: all 50 MRH graphs with 2n−1 = 19 edges at n=10 and all 184 with 21 edges at n=11; separately, the 2 extremal 18-edge graphs (n=10) and the 4 extremal 20-edge graphs (n=11); and the 8 extremal 22-edge graphs at n=12. None is excluded.
 
-**Hashes.** The uncompressed proofs were deleted after checking; only compressed copies remain. SHA-256 (verified by the Referee):
+**Hashes.** The uncompressed proofs were deleted after checking; only compressed copies remain. SHA-256 (verified by an independent internal reviewer, and re-verified on 2026-11-30 against the published release files):
 
 | file | SHA-256 |
 |---|---|
@@ -199,7 +199,18 @@ drat-trim n10_m17.cnf n10_m17.drat
 cake_lpr  n10_m17.cnf n10_m17.lrat
 ```
 
-The n=11 and n=12 proofs are not in this repository: together they are several hundred megabytes even gzip-compressed (about 105 MB + 160 MB for n=11, and 24 MB + 54 MB for n=12). The CNFs, SHA-256 hashes of the CNFs and of the original proofs, and the solver/checker transcripts are included. The proof files are available on request from the author and will be deposited on Zenodo. Details are in [`certificates/README.md`](certificates/README.md).
+All six gzip-compressed proofs in the table above (n=10, 11, 12; DRAT and LRAT) are published, under exactly those names, as assets of the GitHub release [`sat-proofs-v1`](https://github.com/nsyrianoudis/Cyman-Dzido-Disproof/releases/tag/sat-proofs-v1), together with a `SHA256SUMS` file. They are release assets rather than git files because the n=11 proofs exceed GitHub's 100 MB per-file limit (about 105 MB + 160 MB for n=11, and 24 MB + 54 MB for n=12). To check, for example, n=11:
+
+```sh
+cd certificates
+gh release download sat-proofs-v1 -R nsyrianoudis/Cyman-Dzido-Disproof   # or download from the release page
+sha256sum -c SHA256SUMS
+gunzip -k n11_m19.drat.gz n11_m19.lrat.gz
+drat-trim n11_m19.cnf n11_m19.drat
+cake_lpr  n11_m19.cnf n11_m19.lrat
+```
+
+Details are in [`certificates/README.md`](certificates/README.md).
 
 ## Witnesses
 
@@ -218,9 +229,9 @@ Also included are the n=19–25 cycle-gadget graphs, the n=22 graph \(\mathrm{Cy
 
 - **Nauty, Lean/Mathlib, SAT solvers and proof checkers.** Standard third-party tools; versions are recorded above.
 - **The Lean `.lake/` cache and `archive-native/`.** Build artefacts, several gigabytes; rebuild with `lake`.
-- **DRAT/LRAT proofs for a(11) and a(12).** Too large for a small public git repository; CNFs and hashes are here, proofs on request / Zenodo (see `certificates/README.md`).
+- **DRAT/LRAT proofs for a(11) and a(12) inside git.** Too large for git (one file exceeds GitHub's 100 MB limit); they are assets of the release [`sat-proofs-v1`](https://github.com/nsyrianoudis/Cyman-Dzido-Disproof/releases/tag/sat-proofs-v1) instead (see `certificates/README.md`).
 - **Raw search logs, per-slice graph6 dumps, and forcing-certificate traces.** Tens of gigabytes. The searches that found no MRH graph produced empty output files, whose SHA-256 is that of the empty file (recorded in `results/`).
-- **A public git remote or Zenodo DOI.** This tree is a local git repository with a single initial commit, ready to be pushed to a hosting site of the author’s choosing. The DOI in `CITATION.cff` is a placeholder.
+- **A Zenodo DOI.** The DOI in `CITATION.cff` is a placeholder until the archive is deposited on Zenodo.
 
 ## Citation
 
